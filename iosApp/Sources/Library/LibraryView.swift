@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct LibraryView: View {
     let model: LibraryModel
@@ -85,6 +86,8 @@ struct LibraryView: View {
         }
     }
 
+    private var isIPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
     private var content: some View {
         GeometryReader { viewport in
             ScrollViewReader { scroll in
@@ -93,7 +96,7 @@ struct LibraryView: View {
                         if newMode == .layout { scroll.scrollTo("librarySeatMapRow", anchor: .center) }
                     }
                     .onChange(of: viewport.size) { _, _ in
-                        if mode == .book && seatMode == .layout {
+                        if isIPad && mode == .book && seatMode == .layout {
                             scroll.scrollTo("librarySeatMapRow", anchor: .center)
                         }
                     }
@@ -190,7 +193,7 @@ struct LibraryView: View {
                     }
                 } else {
                     LibrarySeatMap(layout: layout, selected: model.seat, select: select)
-                        .frame(height: max(0, viewportHeight - 64))
+                        .frame(height: max(0, viewportHeight - (isIPad ? 64 : 24)))
                         .id(model.room?.id)
                         .id("librarySeatMapRow")
                 }
