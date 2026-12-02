@@ -52,6 +52,12 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(write.value(forHTTPHeaderField: "X-hmac-request-key"), expected)
         let reservation = try XCTUnwrap(model.reservations?.first)
         XCTAssertTrue(reservation.cancellable)
+        XCTAssertEqual(model.confirmedReservation?.id, reservation.id)
+        XCTAssertEqual(model.feedback, "预约成功")
+        let bookingRoutes = fixture.requests.compactMap { $0.url?.path }.filter {
+            ["/rest/v2/freeBook", "/rest/v2/user/reservations"].contains($0)
+        }
+        XCTAssertEqual(bookingRoutes, ["/rest/v2/user/reservations", "/rest/v2/freeBook", "/rest/v2/user/reservations"])
 
         await model.perform(.cancel(reservation))
         XCTAssertEqual(model.reservations, [])
@@ -67,10 +73,110 @@ final class LibraryTests: XCTestCase {
         let model = try await selectedModel(fixture)
         let action = LibraryWrite.reserve(try XCTUnwrap(model.booking))
         await model.perform(action)
-        XCTAssertEqual(model.feedback, LibraryIssue.writeUnknown.localizedDescription)
+        XCTAssertEqual(model.feedback, "结果待核对")
         await model.perform(action)
         XCTAssertEqual(model.feedback, LibraryIssue.duplicateWrite.localizedDescription)
         XCTAssertEqual(fixture.requests.filter { $0.url?.path == "/rest/v2/freeBook" }.count, 1)
+    }
+
+    func testDelayedBookingIsConfirmedByLaterRead() async throws {
+        let fixture = LibraryTransportFixture()
+        fixture.delayedReads = 1
+        let model = try await selectedModel(fixture)
+        fixture.onDelayedRead = { XCTAssertEqual(model.feedback, "已提交，等待学校确认") }
+        defer { fixture.onDelayedRead = nil }
+        await model.perform(.reserve(try XCTUnwrap(model.booking)))
+        XCTAssertEqual(model.confirmedReservation?.id, "81")
+        XCTAssertEqual(fixture.postBookingReads, 2)
+    }
+
+    func testUnmatchedRowsStayPendingUntilManualRefresh() async throws {
+        let fixture = LibraryTransportFixture()
+        fixture.baselineRows = [fixture.row]
+        fixture.listedRows = [
+            fixture.row,
+            fixture.row.merging(["id": "82", "location": "示例阅览室 A010"]) { _, new in new },
+            fixture.row.merging(["id": "83", "stat": "CANCEL"]) { _, new in new },
+            fixture.row.merging(["id": "84", "end": "10:01"]) { _, new in new },
+            fixture.row.merging(["id": "86", "location": "示例阅览室 A01-"]) { _, new in new }
+        ]
+        let model = try await selectedModel(fixture)
+        let action = LibraryWrite.reserve(try XCTUnwrap(model.booking))
+        await model.perform(action)
+        XCTAssertNil(model.confirmedReservation)
+        XCTAssertEqual(model.feedback, "结果待核对")
+        XCTAssertTrue(model.isBookingAwaitingVerification)
+        await model.perform(action)
+        XCTAssertEqual(fixture.requests.filter { $0.url?.path == "/rest/v2/freeBook" }.count, 1)
+        fixture.listedRows = [fixture.row.merging(["id": "85"]) { _, new in new }]
+        await model.refreshReservations()
+        XCTAssertEqual(model.confirmedReservation?.id, "85")
+    }
+
+    func testPendingBookingSurvivesModelRecreationWithoutResubmitting() async throws {
+        let fixture = LibraryTransportFixture()
+        fixture.listedRows = []
+        let storageKey = UUID().uuidString
+        let model = try await selectedModel(fixture, pendingStorageKey: storageKey)
+        await model.perform(.reserve(try XCTUnwrap(model.booking)))
+
+        let reopened = try await selectedModel(fixture, pendingStorageKey: storageKey)
+        XCTAssertTrue(reopened.isBookingAwaitingVerification)
+        await reopened.perform(.reserve(try XCTUnwrap(reopened.booking)))
+        XCTAssertEqual(fixture.requests.filter { $0.url?.path == "/rest/v2/freeBook" }.count, 1)
+        fixture.listedRows = [fixture.row]
+        await reopened.refreshReservations()
+        XCTAssertEqual(reopened.confirmedReservation?.id, "81")
+    }
+
+    func testExistingReservationWithEmptyListIsAConflict() async throws {
+        let fixture = LibraryTransportFixture()
+        fixture.reportsExistingReservation = true
+        let model = try await selectedModel(fixture)
+        let action = LibraryWrite.reserve(try XCTUnwrap(model.booking))
+        await model.perform(action)
+        XCTAssertEqual(model.reservations, [])
+        XCTAssertNotNil(model.reservationConflict)
+        XCTAssertNil(model.confirmedReservation)
+        XCTAssertTrue(model.isBookingAwaitingVerification)
+    }
+
+    func testRefreshFailureKeepsLastListAndAllowsReadOnlyRecovery() async throws {
+        let fixture = LibraryTransportFixture()
+        fixture.failPostBookingReads = true
+        let model = try await selectedModel(fixture)
+        await model.perform(.reserve(try XCTUnwrap(model.booking)))
+        XCTAssertEqual(model.reservations, [])
+        XCTAssertNotNil(model.reservationError)
+        XCTAssertEqual(model.feedback, "结果待核对")
+        fixture.failPostBookingReads = false
+        await model.refreshReservations()
+        XCTAssertNil(model.reservationError)
+        XCTAssertEqual(model.confirmedReservation?.id, "81")
+    }
+
+    func testOlderRefreshCannotOverwriteConfirmedRecord() async throws {
+        let fixture = LibraryTransportFixture()
+        let model = try await selectedModel(fixture)
+        let action = LibraryWrite.reserve(try XCTUnwrap(model.booking))
+        let started = expectation(description: "Old list request captured its result")
+        fixture.holdRead = { started.fulfill() }
+        let olderRead = Task { await model.refreshReservations() }
+        await fulfillment(of: [started], timeout: 2)
+        await model.perform(action)
+        fixture.resumeHeldRead?()
+        await olderRead.value
+        XCTAssertEqual(model.reservations?.map(\.id), ["81"])
+        XCTAssertEqual(model.confirmedReservation?.id, "81")
+    }
+
+    func testFailedBaselinePreventsBookingWrite() async throws {
+        let fixture = LibraryTransportFixture()
+        fixture.failBaselineRead = true
+        let model = try await selectedModel(fixture)
+        await model.perform(.reserve(try XCTUnwrap(model.booking)))
+        XCTAssertNotNil(model.reservationError)
+        XCTAssertFalse(fixture.requests.contains { $0.url?.path == "/rest/v2/freeBook" })
     }
 
     func testChangedSeatOrCaptchaPreventsSubmission() async throws {
@@ -87,6 +193,38 @@ final class LibraryTests: XCTestCase {
         XCTAssertFalse(fixture.requests.contains { $0.url?.path == "/rest/v2/freeBook" })
     }
 
+    func testMissingReservationPayloadDoesNotCountAsEmptyList() async throws {
+        let fixture = LibraryTransportFixture()
+        fixture.omitReservationPayload = true
+        let model = try await selectedModel(fixture)
+        await model.perform(.reserve(try XCTUnwrap(model.booking)))
+        XCTAssertNil(model.reservations)
+        XCTAssertEqual(model.reservationError, LibraryIssue.invalidResponse.localizedDescription)
+        XCTAssertFalse(fixture.requests.contains { $0.url?.path == "/rest/v2/freeBook" })
+    }
+
+    func testMapFitsDifferentWindowsAndPreservesCoordinateGaps() {
+        let seats = [
+            LibrarySeat(id: "1", name: "A01", row: 0, column: 0, enabled: true, campusOnly: false, status: "FREE"),
+            LibrarySeat(id: "2", name: "A02", row: 19, column: 29, enabled: true, campusOnly: false, status: "FREE")
+        ]
+        let layout = LibraryLayout(rows: 19, columns: 29, seats: seats)
+        let windows = [CGSize(width: 350, height: 680), CGSize(width: 920, height: 390),
+                       CGSize(width: 1000, height: 750), CGSize(width: 280, height: 750)]
+        for window in windows {
+            let map = LibrarySeatMapGeometry(layout: layout, viewport: window)
+            let first = map.position(of: seats[0], zoom: 1, offset: .zero)
+            let last = map.position(of: seats[1], zoom: 1, offset: .zero)
+            XCTAssertGreaterThan(first.x, 0)
+            XCTAssertGreaterThan(first.y, 0)
+            XCTAssertLessThan(last.x, window.width)
+            XCTAssertLessThan(last.y, window.height)
+            XCTAssertEqual(last.x - first.x, 29 * map.fitCell, accuracy: 0.001)
+            XCTAssertEqual(last.y - first.y, 19 * map.fitCell, accuracy: 0.001)
+            XCTAssertEqual(map.clampOffset(CGSize(width: 10000, height: -10000), zoom: 1), .zero)
+        }
+    }
+
     func testMalformedWriteResponseIsNotSuccess() {
         XCTAssertThrowsError(try LibraryRepository.parseEnvelope(Data(#"{"data":null}"#.utf8), write: true)) {
             XCTAssertEqual($0 as? LibraryIssue, .writeUnknown)
@@ -96,8 +234,9 @@ final class LibraryTests: XCTestCase {
         }
     }
 
-    private func selectedModel(_ fixture: LibraryTransportFixture) async throws -> LibraryModel {
-        let model = LibraryModel(enabled: true, repository: LibraryRepository(enabled: true, transport: fixture.send))
+    private func selectedModel(_ fixture: LibraryTransportFixture, pendingStorageKey: String? = nil) async throws -> LibraryModel {
+        let model = LibraryModel(enabled: true, repository: LibraryRepository(enabled: true, transport: fixture.send),
+                                 verificationDelays: [.zero, .zero, .zero], pendingStorageKey: pendingStorageKey)
         try await model.signIn(token: "fixture-cas-token", alreadySeatToken: false, remember: false)
         await model.loadFilters()
         await model.selectRoom(try XCTUnwrap(model.rooms?.first))
@@ -117,7 +256,19 @@ private final class LibraryTransportFixture {
     var booked = false
     var cancelled = false
 
-    private let row = ["id": "81", "date": "2026-12-02", "begin": "08:00", "end": "10:00",
+    var baselineRows: [[String: String]] = []
+    var listedRows: [[String: String]]?
+    var reportsExistingReservation = false
+    var failBaselineRead = false
+    var omitReservationPayload = false
+    var failPostBookingReads = false
+    var delayedReads = 0
+    var postBookingReads = 0
+    var onDelayedRead: (() -> Void)?
+    var holdRead: (() -> Void)?
+    var resumeHeldRead: (() -> Void)?
+
+    let row = ["id": "81", "date": "2026-12-02", "begin": "08:00", "end": "10:00",
                        "location": "示例阅览室 A01", "stat": "RESERVE"]
 
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
@@ -150,10 +301,38 @@ private final class LibraryTransportFixture {
             payload = ["isCaptchaOpen": captcha]
         case "/rest/v2/freeBook":
             if ambiguousWrite { throw URLError(.timedOut) }
+            if reportsExistingReservation {
+                let body = Data(#"{"status":"fail","message":"已有有效预约"}"#.utf8)
+                return (body, try XCTUnwrap(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)))
+            }
             booked = true
             payload = NSNull()
         case "/rest/v2/user/reservations":
-            payload = booked && !cancelled ? [row] : NSNull()
+            if omitReservationPayload {
+                let body = Data(#"{"status":"success"}"#.utf8)
+                return (body, try XCTUnwrap(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)))
+            }
+            if booked {
+                postBookingReads += 1
+                if failPostBookingReads { throw URLError(.timedOut) }
+                if postBookingReads <= delayedReads {
+                    onDelayedRead?()
+                    payload = NSNull()
+                } else {
+                    payload = cancelled ? [] : (listedRows ?? [row])
+                }
+            } else {
+                if failBaselineRead { throw URLError(.timedOut) }
+                payload = baselineRows
+                if let notify = holdRead {
+                    holdRead = nil
+                    await withCheckedContinuation { continuation in
+                        resumeHeldRead = { continuation.resume() }
+                        notify()
+                    }
+                    resumeHeldRead = nil
+                }
+            }
         case "/rest/v2/cancel/81":
             XCTAssertEqual(request.httpMethod, "GET")
             cancelled = true

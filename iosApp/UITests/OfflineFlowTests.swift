@@ -14,6 +14,82 @@ final class OfflineFlowTests: XCTestCase {
     }
 
     @MainActor
+    func testLibrarySeatMapFitsAndRetainsSeatAcrossRotation() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment["UPCPOCKET_UI_TEST_STORE"] = UUID().uuidString
+        app.launchEnvironment["UPCPOCKET_UI_TEST_LIBRARY"] = "1"
+        let device = XCUIDevice.shared
+        device.orientation = .portrait
+        defer { device.orientation = .portrait }
+        app.launch()
+
+        let layout = app.buttons["按布局"]
+        XCTAssertTrue(layout.waitForExistence(timeout: 10))
+        layout.tap()
+        let first = app.buttons["A01，可选"]
+        let last = app.buttons["B01，可选"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertTrue(first.isHittable)
+        XCTAssertTrue(last.isHittable)
+        first.tap()
+        XCTAssertTrue(app.staticTexts["已选 A01"].exists)
+        let center = app.buttons["C01，可选"]
+        let initial = center.frame
+        app.pinch(withScale: 1.6, velocity: 0.8)
+        let zoomed = center.frame
+        XCTAssertGreaterThan(zoomed.width, initial.width * 1.1)
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let dragStart = origin.withOffset(CGVector(dx: zoomed.midX, dy: zoomed.midY + 6))
+        dragStart.press(forDuration: 0.05, thenDragTo: dragStart.withOffset(CGVector(dx: 55, dy: 0)))
+        XCTAssertGreaterThan(abs(center.frame.midX - zoomed.midX), 8)
+        app.buttons["适应窗口"].tap()
+        XCTAssertEqual(center.frame.width, initial.width, accuracy: 1)
+
+        device.orientation = .landscapeLeft
+        let reset = app.buttons["适应窗口"]
+        XCTAssertTrue(reset.waitForExistence(timeout: 5))
+        reset.tap()
+        XCTAssertTrue(app.staticTexts["已选 A01"].exists)
+
+        device.orientation = .portrait
+        let number = app.buttons["按座号"]
+        if !number.isHittable { app.swipeDown() }
+        number.tap()
+        let selectedNumber = app.buttons["A01"]
+        XCTAssertTrue(selectedNumber.waitForExistence(timeout: 5))
+        XCTAssertEqual(selectedNumber.value as? String, "已选")
+    }
+
+    @MainActor
+    func testLibraryMapInNarrowIPadWindow() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+        let device = XCUIDevice.shared
+        device.orientation = .landscapeLeft
+        defer { device.orientation = .portrait }
+        let app = XCUIApplication()
+        app.launchEnvironment["UPCPOCKET_UI_TEST_STORE"] = UUID().uuidString
+        app.launchEnvironment["UPCPOCKET_UI_TEST_LIBRARY"] = "1"
+        app.launch()
+        let layout = app.buttons["按布局"]
+        XCTAssertTrue(layout.waitForExistence(timeout: 8))
+        layout.tap()
+        let first = app.buttons["A01，可选"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        first.tap()
+
+        let full = app.frame
+        let corner = app.coordinate(withNormalizedOffset: CGVector(dx: 0.985, dy: 0.984))
+        corner.press(forDuration: 0.05, thenDragTo: corner.withOffset(CGVector(dx: -full.width * 0.36, dy: -16)))
+        let narrowed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in app.frame.width < full.width * 0.85 },
+                                                 object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [narrowed], timeout: 5), .completed)
+        XCTAssertTrue(app.staticTexts["已选 A01"].exists)
+        XCTAssertTrue(first.isHittable)
+        XCTAssertTrue(app.buttons["B01，可选"].isHittable)
+    }
+
+    @MainActor
     func testReleaseOfflineTimetableAndZeroCampusRequests() throws {
         let app = launchFixture()
         XCTAssertTrue(app.staticTexts["暂无今日课表"].waitForExistence(timeout: 10))

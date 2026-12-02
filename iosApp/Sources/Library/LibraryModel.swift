@@ -45,6 +45,8 @@ final class LibraryModel {
     private(set) var error: String?
     private(set) var reservationError: String?
     private(set) var feedback: String?
+    private(set) var confirmedReservation: LibraryReservation?
+    private(set) var reservationConflict: String?
 
     @ObservationIgnored private let repository: any LibraryServing
     @ObservationIgnored private var session: LibrarySession?
@@ -52,26 +54,46 @@ final class LibraryModel {
     @ObservationIgnored private var browserRequest = UUID()
     @ObservationIgnored private var reservationRequest = UUID()
     @ObservationIgnored private var historyPage = 1
+    @ObservationIgnored private let verificationDelays: [Duration]
+    @ObservationIgnored private let pendingStorageKey: String?
+    @ObservationIgnored private var loadedPendingBookings = false
+    private var pendingBookings: [WriteKey: PendingBooking] = [:]
+    @ObservationIgnored private var activeReservationCheck: WriteKey?
+    private var conflictingBooking: WriteKey?
     @ObservationIgnored private var attempted: Set<WriteKey> = []
     @ObservationIgnored private var didRestore = false
 
-    private enum WriteKey: Hashable {
-        case book(user: String, seat: String, date: String, start: String, end: String)
+    private struct PendingBooking: Codable {
+        let booking: LibraryBooking
+        let existingIDs: Set<String>
+    }
+
+    private enum WriteKey: Hashable, Codable {
+        case book(user: String, room: String, seat: String, date: String, start: String, end: String)
         case cancel(user: String, reservation: String)
 
         init(user: String, action: LibraryWrite) {
             switch action {
             case .reserve(let booking):
-                self = .book(user: user, seat: booking.seat.id, date: booking.date, start: booking.start.id, end: booking.end.id)
+                self = .book(user: user, room: booking.room.id, seat: booking.seat.id, date: booking.date, start: booking.start.id, end: booking.end.id)
             case .cancel(let reservation):
                 self = .cancel(user: user, reservation: reservation.id)
             }
         }
     }
 
-    init(enabled: Bool = CampusAccess.build.library, repository: (any LibraryServing)? = nil) {
+    init(enabled: Bool = CampusAccess.build.library, repository: (any LibraryServing)? = nil,
+         verificationDelays: [Duration] = [.zero, .seconds(1), .seconds(3)], pendingStorageKey: String? = nil) {
         self.enabled = enabled
+        self.verificationDelays = verificationDelays
+        self.pendingStorageKey = pendingStorageKey ?? (repository == nil ? "pending-bookings" : nil)
         self.repository = repository ?? LibraryRepository(enabled: enabled)
+    }
+
+    var isBookingAwaitingVerification: Bool {
+        guard let id = user?.id, let booking else { return false }
+        let key = WriteKey(user: id, action: .reserve(booking))
+        return pendingBookings[key] != nil || conflictingBooking == key
     }
 
     var booking: LibraryBooking? {
@@ -119,6 +141,7 @@ final class LibraryModel {
         error = nil
         session = verified
         user = verified.user
+        try? loadPendingBookings()
     }
 
     func signOut() {
@@ -148,6 +171,9 @@ final class LibraryModel {
         layout = nil
         clearSeat()
         reservations = nil
+        confirmedReservation = nil
+        reservationConflict = nil
+        conflictingBooking = nil
         reservationError = nil
         history = nil
         historyPage = 1
@@ -236,21 +262,78 @@ final class LibraryModel {
         end = choice
     }
 
-    func refreshReservations(replacePending: Bool = false) async {
-        guard let session, replacePending || !isLoadingReservations else { return }
-        reservationRequest = UUID()
-        let request = reservationRequest
+    func refreshReservations() async {
+        guard let session, !isWriting, !isLoadingReservations else { return }
+        try? loadPendingBookings()
+        _ = await readReservations(session)
+    }
+
+    @discardableResult
+    private func readReservations(_ session: LibrarySession, timeout: TimeInterval = 20) async -> [LibraryReservation]? {
+        let currentSession = generation
+        let request = UUID()
+        reservationRequest = request
         isLoadingReservations = true
         reservationError = nil
         defer { if reservationRequest == request { isLoadingReservations = false } }
         do {
-            let rows = try await repository.reservations(session.token)
-            guard reservationRequest == request else { return }
+            let rows = try await repository.reservations(session.token, timeout: timeout)
+            guard generation == currentSession, reservationRequest == request, !Task.isCancelled else { return nil }
             reservations = rows
+            if conflictingBooking != nil {
+                if rows.isEmpty {
+                    reservationConflict = "学校提示已有有效预约，但「我的预约」列表为空。"
+                    feedback = nil
+                } else {
+                    conflictingBooking = nil
+                    reservationConflict = nil
+                }
+            }
+            if let confirmedReservation, !rows.contains(where: { $0.id == confirmedReservation.id && $0.isActive }) {
+                self.confirmedReservation = nil
+                if feedback == "预约成功" { feedback = nil }
+            }
+            reconcileBookings(rows, user: session.user.id)
+            return rows
         } catch {
-            guard reservationRequest == request else { return }
+            guard generation == currentSession, reservationRequest == request, !Task.isCancelled else { return nil }
             handleExpired(error)
             reservationError = error.localizedDescription
+            return nil
+        }
+    }
+
+    private func reconcileBookings(_ rows: [LibraryReservation], user: String) {
+        let matches = pendingBookings.compactMap { key, pending -> (WriteKey, LibraryReservation)? in
+            guard key == WriteKey(user: user, action: .reserve(pending.booking)) else { return nil }
+            let records = rows.filter { !pending.existingIDs.contains($0.id) && $0.matches(pending.booking) }
+            guard records.count == 1, let record = records.first else { return nil }
+            return (key, record)
+        }
+        for (key, _) in matches { pendingBookings.removeValue(forKey: key) }
+        if !matches.isEmpty { try? savePendingBookings() }
+        if let match = matches.first(where: { $0.0 == activeReservationCheck }) ?? matches.first {
+            confirmedReservation = match.1
+            feedback = "预约成功"
+        } else if feedback == nil, pendingBookings.contains(where: { key, pending in
+            key == WriteKey(user: user, action: .reserve(pending.booking))
+        }) {
+            feedback = "结果待核对"
+        }
+    }
+
+    private func loadPendingBookings() throws {
+        guard let pendingStorageKey, !loadedPendingBookings else { return }
+        pendingBookings = try LibrarySessionVault.read([WriteKey: PendingBooking].self, key: pendingStorageKey) ?? [:]
+        loadedPendingBookings = true
+    }
+
+    private func savePendingBookings() throws {
+        guard let pendingStorageKey else { return }
+        if pendingBookings.isEmpty {
+            try LibrarySessionVault.clear(key: pendingStorageKey)
+        } else {
+            try LibrarySessionVault.save(pendingBookings, key: pendingStorageKey)
         }
     }
 
@@ -280,24 +363,30 @@ final class LibraryModel {
 
     func perform(_ action: LibraryWrite) async {
         guard enabled, let session, !isWriting else { return }
+        if case .reserve = action {
+            do { try loadPendingBookings() }
+            catch {
+                feedback = error.localizedDescription
+                return
+            }
+        }
         let key = WriteKey(user: session.user.id, action: action)
-        guard !attempted.contains(key) else {
+        guard !attempted.contains(key), pendingBookings[key] == nil, conflictingBooking != key else {
             feedback = LibraryIssue.duplicateWrite.localizedDescription
             return
         }
         let currentSession = generation
         isWriting = true
         feedback = nil
+        confirmedReservation = nil
         defer { isWriting = false }
         do {
             switch action {
             case .reserve(let expected):
                 try await preflight(expected, session: session, generation: currentSession)
-                attempted.insert(key)
-                try await repository.reserve(session, booking: expected)
-                attempted.remove(key)
-                feedback = "预约成功。"
-                clearSeat()
+                guard let baseline = await readReservations(session), generation == currentSession else { return }
+                try Task.checkCancellation()
+                try await submitBooking(expected, key: key, baseline: baseline, session: session, generation: currentSession)
             case .cancel(let expected):
                 let current = try await repository.reservations(session.token)
                 guard generation == currentSession, expected.cancellable, current.contains(expected) else {
@@ -307,15 +396,58 @@ final class LibraryModel {
                 try await repository.cancel(session.token, reservation: expected.id)
                 attempted.remove(key)
                 feedback = "已取消预约。"
+                await readReservations(session)
             }
         } catch {
-            // A missing or malformed response after sending a write is ambiguous. Keep the
-            // original attempt blocked and reconcile the official list without sending it again.
             if (error as? LibraryIssue) != .writeUnknown { attempted.remove(key) }
             handleExpired(error)
             feedback = error.localizedDescription
+            if case .cancel = action, generation == currentSession {
+                await readReservations(session)
+            }
         }
-        await refreshReservations(replacePending: true)
+    }
+
+    private func submitBooking(_ booking: LibraryBooking, key: WriteKey, baseline: [LibraryReservation],
+                               session: LibrarySession, generation: UUID) async throws {
+        pendingBookings[key] = PendingBooking(booking: booking, existingIDs: Set(baseline.map(\.id)))
+        activeReservationCheck = key
+        defer { activeReservationCheck = nil }
+        do {
+            try savePendingBookings()
+            try await repository.reserve(session, booking: booking)
+            feedback = "已提交，等待学校确认"
+        } catch LibraryIssue.writeUnknown {
+            feedback = "结果待核对"
+        } catch LibraryIssue.rejected(let message) where Self.indicatesExistingReservation(message) {
+            pendingBookings.removeValue(forKey: key)
+            try? savePendingBookings()
+            conflictingBooking = key
+            feedback = message
+            await readReservations(session)
+            return
+        } catch {
+            pendingBookings.removeValue(forKey: key)
+            try? savePendingBookings()
+            throw error
+        }
+
+        for delay in verificationDelays {
+            do { try await Task.sleep(for: delay) } catch { break }
+            guard self.generation == generation else { return }
+            await readReservations(session, timeout: 4)
+            guard self.generation == generation else { return }
+            if pendingBookings[key] == nil {
+                clearSeat()
+                return
+            }
+        }
+        if self.generation == generation { feedback = "结果待核对" }
+    }
+
+    private static func indicatesExistingReservation(_ message: String) -> Bool {
+        (message.contains("已有") || message.contains("已经有") || message.contains("已存在") || message.contains("存在有效"))
+            && (message.contains("预约") || message.contains("预订"))
     }
 
     private func preflight(_ expected: LibraryBooking, session: LibrarySession, generation: UUID) async throws {
@@ -365,26 +497,31 @@ final class LibraryModel {
 }
 
 private enum LibrarySessionVault {
-    private static var query: [String: Any] {
+    private static func query(_ key: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: "com.upcpocket.ios.library.libseat",
-         kSecAttrAccount as String: "verified-session"]
+         kSecAttrAccount as String: key]
     }
 
     static func read() throws -> LibrarySession? {
-        var request = query
+        try read(LibrarySession.self, key: "verified-session")
+    }
+
+    static func read<Value: Decodable>(_ type: Value.Type, key: String) throws -> Value? {
+        var request = query(key)
         request[kSecReturnData as String] = true
         request[kSecMatchLimit as String] = kSecMatchLimitOne
         var result: CFTypeRef?
         let status = SecItemCopyMatching(request as CFDictionary, &result)
         if status == errSecItemNotFound { return nil }
         guard status == errSecSuccess, let data = result as? Data,
-              let session = try? JSONDecoder().decode(LibrarySession.self, from: data) else { throw LibraryIssue.storage }
-        return session
+              let value = try? JSONDecoder().decode(type, from: data) else { throw LibraryIssue.storage }
+        return value
     }
 
-    static func save(_ session: LibrarySession) throws {
-        let data = try JSONEncoder().encode(session)
+    static func save<Value: Encodable>(_ value: Value, key: String = "verified-session") throws {
+        let query = query(key)
+        let data = try JSONEncoder().encode(value)
         let attributes: [String: Any] = [kSecValueData as String: data,
                                         kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly]
         let status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
@@ -396,8 +533,8 @@ private enum LibrarySessionVault {
         }
     }
 
-    static func clear() throws {
-        let status = SecItemDelete(query as CFDictionary)
+    static func clear(key: String = "verified-session") throws {
+        let status = SecItemDelete(query(key) as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else { throw LibraryIssue.storage }
     }
 }

@@ -44,13 +44,13 @@ struct LibraryFilters {
     let buildings: [LibraryBuilding]
 }
 
-struct LibraryRoom: Identifiable, Hashable {
+struct LibraryRoom: Identifiable, Hashable, Codable {
     let id: String
     let name: String
     let floor: Int?
 }
 
-struct LibrarySeat: Identifiable, Hashable {
+struct LibrarySeat: Identifiable, Hashable, Codable {
     let id: String
     let name: String
     let row: Int
@@ -77,7 +77,7 @@ struct LibraryLayout {
     let seats: [LibrarySeat]
 }
 
-struct LibraryTime: Identifiable, Hashable {
+struct LibraryTime: Identifiable, Hashable, Codable {
     let id: String
     let label: String
 }
@@ -89,6 +89,38 @@ struct LibraryReservation: Identifiable, Hashable {
     let end: String
     let location: String
     let status: String
+
+    let seatID: String?
+    let roomID: String?
+
+    var isActive: Bool { ["RESERVE", "CHECK_IN", "AWAY"].contains(status) }
+
+    func matches(_ booking: LibraryBooking) -> Bool {
+        guard isActive, date == booking.date,
+              let expectedStart = Self.minutes(booking.start.label) ?? Int(booking.start.id),
+              let expectedEnd = Self.minutes(booking.end.label) ?? Int(booking.end.id),
+              expectedStart >= 0, expectedEnd >= 0,
+              Self.minutes(begin) == expectedStart, Self.minutes(end) == expectedEnd else { return false }
+        if let roomID, roomID != booking.room.id { return false }
+        if let seatID { return seatID == booking.seat.id }
+
+        let separator = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "·-—–/：:"))
+        let place = location.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard place.hasPrefix(booking.room.name) else { return false }
+        let suffix = place.dropFirst(booking.room.name.count)
+        guard let boundary = suffix.unicodeScalars.first, separator.contains(boundary) else { return false }
+        let seat = suffix.drop(while: { $0.unicodeScalars.allSatisfy(separator.contains) })
+        return seat == booking.seat.name
+    }
+
+    private static func minutes(_ time: String) -> Int? {
+        let parts = time.trimmingCharacters(in: .whitespacesAndNewlines)
+            .split(separator: ":", omittingEmptySubsequences: false)
+        guard parts.count == 2 || (parts.count == 3 && parts[2] == "00"),
+              let hour = Int(parts[0]), let minute = Int(parts[1]), (0..<60).contains(minute),
+              (0..<24).contains(hour) || (hour == 24 && minute == 0) else { return nil }
+        return hour * 60 + minute
+    }
 
     var cancellable: Bool { status == "RESERVE" }
     var statusLabel: String {
@@ -111,7 +143,7 @@ struct LibraryHistoryPage {
     let total: Int
 }
 
-struct LibraryBooking: Equatable, Hashable {
+struct LibraryBooking: Hashable, Codable {
     let room: LibraryRoom
     let date: String
     let seat: LibrarySeat
@@ -128,11 +160,17 @@ protocol LibraryServing {
     func layout(_ token: String, room: String, date: String) async throws -> LibraryLayout
     func startTimes(_ token: String, seat: String, date: String) async throws -> [LibraryTime]
     func endTimes(_ token: String, seat: String, date: String, start: String) async throws -> [LibraryTime]
-    func reservations(_ token: String) async throws -> [LibraryReservation]
+    func reservations(_ token: String, timeout: TimeInterval) async throws -> [LibraryReservation]
     func history(_ token: String, page: Int) async throws -> LibraryHistoryPage
     func requiresCaptcha(_ token: String) async throws -> Bool
     func reserve(_ session: LibrarySession, booking: LibraryBooking) async throws
     func cancel(_ token: String, reservation: String) async throws
+}
+
+extension LibraryServing {
+    func reservations(_ token: String) async throws -> [LibraryReservation] {
+        try await reservations(token, timeout: 20)
+    }
 }
 
 @MainActor
@@ -231,8 +269,9 @@ struct LibraryRepository: LibraryServing {
         try Self.times(await request("GET", ["rest", "v2", "endTimesForSeat", seat, date, start], token: token), "endTimes")
     }
 
-    func reservations(_ token: String) async throws -> [LibraryReservation] {
-        let body = try await request("GET", ["rest", "v2", "user", "reservations"], token: token)
+    func reservations(_ token: String, timeout: TimeInterval) async throws -> [LibraryReservation] {
+        let body = try await request("GET", ["rest", "v2", "user", "reservations"], token: token,
+                                     timeout: timeout, requiresData: true)
         if body is NSNull { return [] }
         return try Self.reservationRows(body)
     }
@@ -254,7 +293,8 @@ struct LibraryRepository: LibraryServing {
         let parsed = try rows.map { row in
             LibraryReservation(id: try required(row, "id"), date: try required(row, "date", "onDate"),
                                begin: try required(row, "begin"), end: try required(row, "end"),
-                               location: try required(row, "location", "loc"), status: text(row["stat"] ?? row["status"]) ?? "")
+                               location: try required(row, "location", "loc"), status: text(row["stat"] ?? row["status"]) ?? "",
+                               seatID: text(row["seatId"]), roomID: text(row["roomId"]))
         }
         guard Set(parsed.map(\.id)).count == parsed.count else { throw LibraryIssue.invalidResponse }
         return parsed
@@ -281,7 +321,8 @@ struct LibraryRepository: LibraryServing {
     }
 
     private func request(_ method: String, _ path: [String], token: String, form: [String: String]? = nil,
-                         tokenInQuery: Bool = true, query: [String: String] = [:], write: Bool = false) async throws -> Any {
+                         tokenInQuery: Bool = true, query: [String: String] = [:], write: Bool = false,
+                         timeout: TimeInterval = 20, requiresData: Bool = false) async throws -> Any {
         guard enabled else { throw LibraryIssue.disabled }
         guard !token.isEmpty, token.utf8.count <= 4096,
               token.utf8.allSatisfy({ (33...126).contains($0) }),
@@ -294,7 +335,7 @@ struct LibraryRepository: LibraryServing {
         if tokenInQuery { query["token"] = token }
         if !query.isEmpty { parts.percentEncodedQuery = Self.formEncode(query) }
         guard let url = parts.url else { throw LibraryIssue.invalidResponse }
-        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
         request.httpMethod = method
         let id = UUID().uuidString.lowercased()
         let timestamp = Int64(Date.now.timeIntervalSince1970 * 1000)
@@ -321,10 +362,10 @@ struct LibraryRepository: LibraryServing {
         guard (200..<300).contains(response.statusCode), bytes.count <= Self.limit else {
             throw write ? LibraryIssue.writeUnknown : LibraryIssue.unavailable
         }
-        return try Self.parseEnvelope(bytes, write: write)
+        return try Self.parseEnvelope(bytes, write: write, requiresData: requiresData)
     }
 
-    static func parseEnvelope(_ bytes: Data, write: Bool) throws -> Any {
+    static func parseEnvelope(_ bytes: Data, write: Bool, requiresData: Bool = false) throws -> Any {
         let unconfirmed: LibraryIssue = write ? .writeUnknown : .invalidResponse
         guard let root = try? JSONSerialization.jsonObject(with: bytes) as? [String: Any] else { throw unconfirmed }
         let code = text(root["code"]).flatMap(Int.init)
@@ -339,7 +380,9 @@ struct LibraryRepository: LibraryServing {
         }
         let confirmed = flag(root["status"]) == true || flag(root["success"]) == true || status == "success" || code == 0 || code == 200
         guard confirmed || (!write && root["data"] != nil) else { throw unconfirmed }
-        return root["data"] ?? NSNull()
+        if let data = root["data"] { return data }
+        if requiresData { throw unconfirmed }
+        return NSNull()
     }
 
     static func sign(method: String, id: String, timestamp: Int64) -> String {

@@ -21,18 +21,37 @@ struct UPCPocketApp: App {
 
     var body: some Scene {
         WindowGroup {
-            switch container {
-            case .success(let store):
-                CampusRootView(timetable: timetable, classrooms: classrooms, services: services, planner: planner,
-                               power: power, library: library, manual: ManualTimetable(context: store.mainContext))
-                    .environment(\.appearance, appearance)
-                    .preferredColorScheme(appearance.mode.colorScheme)
-                    .modelContainer(store)
-                    .environment(\.calendar, CampusClock.calendar)
-                    .environment(\.timeZone, CampusClock.timeZone)
-            case .failure:
-                StatePanel(title: "无法打开本机数据", detail: "请重新打开应用后重试。", icon: "exclamationmark.circle")
-            }
+            root
+        }
+    }
+
+    @ViewBuilder
+    private var root: some View {
+        #if OFFLINE_UI_TESTING && targetEnvironment(simulator)
+        if ProcessInfo.processInfo.environment["UPCPOCKET_UI_TEST_LIBRARY"] == "1" {
+            LibraryMapTestFixture()
+                .environment(\.appearance, appearance)
+        } else {
+            campusRoot
+        }
+        #else
+        campusRoot
+        #endif
+    }
+
+    @ViewBuilder
+    private var campusRoot: some View {
+        switch container {
+        case .success(let store):
+            CampusRootView(timetable: timetable, classrooms: classrooms, services: services, planner: planner,
+                           power: power, library: library, manual: ManualTimetable(context: store.mainContext))
+                .environment(\.appearance, appearance)
+                .preferredColorScheme(appearance.mode.colorScheme)
+                .modelContainer(store)
+                .environment(\.calendar, CampusClock.calendar)
+                .environment(\.timeZone, CampusClock.timeZone)
+        case .failure:
+            StatePanel(title: "无法打开本机数据", detail: "请重新打开应用后重试。", icon: "exclamationmark.circle")
         }
     }
 }
