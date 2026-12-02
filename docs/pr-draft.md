@@ -4,7 +4,7 @@
 
 ## 变更
 
-- 保留 SwiftUI 与现有数据格式，把五项共享层业务移入 Swift；移除 App 的 UPCPocketKit 链接与 Gradle 依赖。
+- 保留 SwiftUI 与现有数据格式，把五项共享层业务移入 Swift，移除 App 的 UPCPocketKit 链接与 Gradle 依赖。
 - 保留发布开关与认证边界。修复旧账号请求晚到和取消预约前确认的缺口。公开电量内测构建支持设备级加密落盘。
 - 增加 Xcode Release 校验、合成测试 CI 和可复现对照实验。
 
