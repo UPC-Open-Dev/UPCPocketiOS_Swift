@@ -63,6 +63,7 @@ enum SchoolDocument {
             start += 3
         }
         let normalized = body[start...]
+        guard !normalized.contains(0), String(data: normalized, encoding: .utf8) != nil else { throw PocketIssue.invalidResponse }
         if authenticated, normalized.first(where: { ![9, 10, 13, 32].contains($0) }) == 60 {
             let prefix = String(decoding: normalized.prefix(8192), as: UTF8.self).lowercased()
             if prefix.contains("cas.upc.edu.cn/cas/login")

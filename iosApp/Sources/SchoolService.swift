@@ -99,7 +99,7 @@ struct NativeSchoolService: TimetableService, ClassroomService {
     private func resolve<Value>(_ request: () async throws -> Value) async -> Result<Value, PocketIssue> {
         do { return .success(try await request()) }
         catch let issue as PocketIssue { return .failure(issue) }
-        catch is CancellationError { return .failure(.superseded) }
+        catch is CancellationError { return .failure(.cancelled) }
         catch { return .failure(.unexpected) }
     }
 }

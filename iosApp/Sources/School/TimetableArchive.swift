@@ -42,8 +42,12 @@ struct TimetableArchive {
 
     func clear() throws {
         try disk {
-            // Set the barrier before touching any old data, even if the legacy path fails.
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            do { _ = try FileManager.default.attributesOfItem(atPath: folder.path) }
+            catch let error as CocoaError where error.code == .fileNoSuchFile || error.code == .fileReadNoSuchFile {
+                try clearLegacy()
+                return
+            }
+            // Set the barrier before touching old data, even if the legacy path fails.
             try Data().write(to: marker, options: [.atomic, .completeFileProtection])
             try clearLegacy()
             try removeIfPresent(folder.appending(path: "timetable.pending"))

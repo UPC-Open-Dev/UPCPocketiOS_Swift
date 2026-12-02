@@ -12,9 +12,6 @@ struct PowerView: View {
                 queryCard
                 if let error = model.error { messageCard(error, color: .red) }
                 if let notice = model.persistenceNotice { messageCard(notice, color: .secondary) }
-                if !model.persistenceAvailable {
-                    messageCard("本机加密组件未启用：查询结果与输入不会保存。", color: .secondary)
-                }
                 resultCard
                 candidateCard
                 #else

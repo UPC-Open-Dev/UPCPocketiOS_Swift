@@ -229,6 +229,7 @@ enum PocketIssue: String, Error {
     case authRequired = "AUTH_REQUIRED"
     case loginInProgress = "LOGIN_IN_PROGRESS"
     case superseded = "SUPERSEDED"
+    case cancelled
     case cacheMissing = "CACHE_MISSING"
     case network = "NETWORK"
     case timeout = "TIMEOUT"
@@ -252,6 +253,7 @@ enum PocketIssue: String, Error {
         case .authRequired: "需要校园登录"
         case .loginInProgress: "正在处理校园登录"
         case .superseded: "请求已被替换"
+        case .cancelled: "请求已取消"
         case .cacheMissing: "还没有缓存"
         case .network: "无法连接校园服务"
         case .timeout: "校园服务响应超时"
@@ -271,6 +273,7 @@ enum PocketIssue: String, Error {
         case .authRequired: "完成校方统一认证后，即可同步课表。"
         case .loginInProgress: "请先完成或关闭校园登录，再重试。"
         case .superseded: "确认当前周次和登录状态，再重新操作。"
+        case .cancelled: "需要时可以重新操作。"
         case .cacheMissing: "同步所需教学周后，就能离线查看。"
         case .network, .webConnection: "检查网络是否能访问学校服务，然后重试。"
         case .timeout, .upstream: "请稍后重试。"

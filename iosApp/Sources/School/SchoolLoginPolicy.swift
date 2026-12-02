@@ -56,7 +56,8 @@ enum SchoolLoginPolicy {
               let url = URLComponents(url: absolute,
                                       resolvingAgainstBaseURL: false),
               url.scheme?.lowercased() == "https", url.port == nil || url.port == 443,
-              url.user == nil, url.password == nil else { return nil }
+              url.user == nil, url.password == nil,
+              url.percentEncodedHost?.lowercased() == url.host?.lowercased() else { return nil }
         let path = url.percentEncodedPath
         guard !path.contains("%"), !path.contains("//"),
               !path.split(separator: "/").contains(where: { $0 == "." || $0 == ".." }) else { return nil }

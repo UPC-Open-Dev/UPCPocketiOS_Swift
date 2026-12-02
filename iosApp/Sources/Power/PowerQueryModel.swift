@@ -39,8 +39,6 @@ final class PowerQueryModel {
         #endif
     }
 
-    var persistenceAvailable: Bool { VaultProvider.isAvailable }
-
     var canQuery: Bool {
         !querying && PowerSnapshot.isValidTarget(building) && PowerSnapshot.isValidTarget(room)
     }
@@ -170,7 +168,6 @@ final class PowerQueryModel {
 
     func scheduleInputSave() {
         inputSave?.cancel()
-        guard persistenceAvailable else { return }
         inputSave = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(400))
             guard !Task.isCancelled, let self else { return }
@@ -199,7 +196,7 @@ final class PowerQueryModel {
         do {
             try await store.save(value)
         } catch {
-            // 输入保存失败不影响查询；加密组件缺失时保持静默，界面用固定提示说明。
+            // 输入保存失败不影响查询。
         }
     }
 }

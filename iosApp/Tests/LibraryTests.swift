@@ -68,6 +68,42 @@ final class LibraryTests: XCTestCase {
         XCTAssertFalse(model.canLoadMoreHistory)
     }
 
+    func testCancelledRecordIsConfirmedAndCannotBeSubmittedTwice() async throws {
+        let fixture = LibraryTransportFixture()
+        let model = try await selectedModel(fixture)
+        fixture.baselineRows = [fixture.row]
+        await model.refreshReservations()
+        let record = try XCTUnwrap(model.reservations?.first)
+        fixture.baselineRows = []
+        await model.perform(.cancel(record))
+        XCTAssertEqual(model.feedback, LibraryIssue.selectionChanged.localizedDescription)
+        XCTAssertFalse(fixture.requests.contains { $0.url?.path == "/rest/v2/cancel/81" })
+
+        fixture.baselineRows = [fixture.row]
+        fixture.loseCancellationReply = true
+        await model.perform(.cancel(record))
+        XCTAssertTrue(fixture.cancelled)
+        await model.perform(.cancel(record))
+        XCTAssertEqual(model.feedback, LibraryIssue.duplicateWrite.localizedDescription)
+        XCTAssertEqual(fixture.requests.filter { $0.url?.path == "/rest/v2/cancel/81" }.count, 1)
+    }
+
+    func testOldCurrentListCannotTriggerHistoryReadAfterNewLogin() async throws {
+        let fixture = LibraryTransportFixture()
+        let model = try await selectedModel(fixture)
+        let started = expectation(description: "Old account request started")
+        fixture.holdRead = { started.fulfill() }
+        let refresh = Task { await model.refreshReservations() }
+        await fulfillment(of: [started], timeout: 5)
+        model.signOut()
+        try await model.signIn(token: "replacement-synthetic-token", alreadySeatToken: true, remember: false)
+        let previousHistoryReads = fixture.requests.filter { $0.url?.path == "/rest/v2/history/1/50" }.count
+        fixture.resumeHeldRead?()
+        await refresh.value
+        XCTAssertEqual(fixture.requests.filter { $0.url?.path == "/rest/v2/history/1/50" }.count, previousHistoryReads)
+        XCTAssertNil(model.history)
+    }
+
     func testUnknownWriteDoesNotSubmitAgain() async throws {
         let fixture = LibraryTransportFixture()
         fixture.ambiguousWrite = true
@@ -330,6 +366,7 @@ private final class LibraryTransportFixture {
     var seatStatus = "FREE"
     var booked = false
     var cancelled = false
+    var loseCancellationReply = false
 
     var baselineRows: [[String: String]] = []
     var listedRows: [[String: String]]?
@@ -414,6 +451,8 @@ private final class LibraryTransportFixture {
         case "/rest/v2/cancel/81":
             XCTAssertEqual(request.httpMethod, "GET")
             cancelled = true
+            baselineRows = []
+            if loseCancellationReply { throw URLError(.timedOut) }
             payload = NSNull()
         case "/rest/v2/history/1/50":
             let rows: [[String: String]]

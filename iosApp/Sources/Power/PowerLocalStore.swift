@@ -84,18 +84,17 @@ actor PowerLocalStore {
     }
 
     static let format = "upcpocket.power"
-    static let version = 1
     static let snapshotPurpose = "power.snapshot.v1"
     static let inputPurpose = "power.input.v1"
 
     private let directory: URL
     private let vault: (any SecretVault)?
+    private let version: Int
 
-    var isAvailable: Bool { vault != nil }
-
-    init(directory: URL? = nil, vault: (any SecretVault)? = VaultProvider.shared) {
+    init(directory: URL? = nil, vault: (any SecretVault)? = VaultProvider.shared, version: Int = VaultProvider.version) {
         self.directory = directory ?? Self.defaultDirectory()
         self.vault = vault
+        self.version = version
     }
 
     static func defaultDirectory() -> URL {
@@ -156,16 +155,17 @@ actor PowerLocalStore {
     // MARK: - Envelope
 
     private func file(named name: String) -> URL {
-        directory.appending(path: "\(name).v\(Self.version).sealed", directoryHint: .notDirectory)
+        directory.appending(path: "\(name).v\(version).sealed", directoryHint: .notDirectory)
     }
 
     private func load<T: Decodable>(_ type: T.Type, purpose: String, file name: String) -> T? {
         guard let vault else { return nil }
-        guard let raw = try? Data(contentsOf: file(named: name)),
-              raw.count <= 64 * 1024,
+        guard let handle = try? FileHandle(forReadingFrom: file(named: name)) else { return nil }
+        defer { try? handle.close() }
+        guard let raw = try? handle.read(upToCount: 64 * 1024 + 1), raw.count <= 64 * 1024,
               let envelope = try? JSONDecoder().decode(Envelope.self, from: raw),
               envelope.format == Self.format,
-              envelope.version == Self.version,
+              envelope.version == version,
               envelope.purpose == purpose,
               let plain = try? vault.open(envelope.sealed, purpose: purpose),
               plain.count <= 32 * 1024
@@ -174,6 +174,7 @@ actor PowerLocalStore {
     }
 
     private func save<T: Encodable>(_ value: T, purpose: String, file name: String) throws {
+        try Task.checkCancellation()
         guard let vault else { throw VaultError.unavailable }
         let plain: Data
         do {
@@ -190,7 +191,7 @@ actor PowerLocalStore {
         } catch {
             throw VaultError.failed
         }
-        let envelope = Envelope(format: Self.format, version: Self.version, purpose: purpose, sealed: sealed)
+        let envelope = Envelope(format: Self.format, version: version, purpose: purpose, sealed: sealed)
         let data: Data
         do {
             data = try JSONEncoder().encode(envelope)

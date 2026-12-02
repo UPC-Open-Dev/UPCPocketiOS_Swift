@@ -15,7 +15,8 @@ struct SchoolResponse {
 
 final class SchoolHTTP: Sendable {
     static let responseLimit = 2 * 1024 * 1024
-    private let session: URLSession
+    private let protocolClasses: [AnyClass]?
+    nonisolated(unsafe) private var session: URLSession?
     private let timetableEnabled: Bool
     private let classroomsEnabled: Bool
     private let lock = NSLock()
@@ -24,6 +25,24 @@ final class SchoolHTTP: Sendable {
     init(timetableEnabled: Bool, classroomsEnabled: Bool, protocolClasses: [AnyClass]? = nil) {
         self.timetableEnabled = timetableEnabled
         self.classroomsEnabled = classroomsEnabled
+        self.protocolClasses = protocolClasses
+    }
+
+    deinit { session?.invalidateAndCancel() }
+
+    var requestCount: Int { lock.withLock { count } }
+
+    private func sessionForRequest() -> URLSession {
+        lock.withLock {
+            count += 1
+            if let session { return session }
+            let new = makeSession()
+            session = new
+            return new
+        }
+    }
+
+    private func makeSession() -> URLSession {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpCookieStorage = nil
         configuration.httpShouldSetCookies = false
@@ -32,12 +51,8 @@ final class SchoolHTTP: Sendable {
         configuration.timeoutIntervalForRequest = 20
         configuration.timeoutIntervalForResource = 20
         configuration.protocolClasses = protocolClasses
-        session = URLSession(configuration: configuration, delegate: NoRedirects(), delegateQueue: nil)
+        return URLSession(configuration: configuration, delegate: NoRedirects(), delegateQueue: nil)
     }
-
-    deinit { session.invalidateAndCancel() }
-
-    var requestCount: Int { lock.withLock { count } }
 
     func request(
         _ endpoint: SchoolEndpoint, form: [(String, String)]? = nil, cookie: String? = nil
@@ -65,7 +80,7 @@ final class SchoolHTTP: Sendable {
             request.httpBody = Data(form.map { "\(encode($0.0))=\(encode($0.1))" }.joined(separator: "&").utf8)
         }
 
-        lock.withLock { count += 1 }
+        let session = sessionForRequest()
         do {
             let (bytes, rawResponse) = try await session.bytes(for: request)
             var completed = false

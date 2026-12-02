@@ -289,14 +289,16 @@ final class LibraryModel {
 
     func refreshReservations() async {
         guard let session, !isWriting, !isLoadingReservations else { return }
+        let current = generation
         try? loadPendingBookings()
         _ = await readReservations(session)
-        guard self.session != nil else { return }
+        guard current == generation else { return }
         await reloadHistory(session)
     }
 
     @discardableResult
     private func readReservations(_ session: LibrarySession, timeout: TimeInterval = 20) async -> [LibraryReservation]? {
+        guard self.session == session else { return nil }
         let currentSession = generation
         let request = UUID()
         reservationRequest = request
@@ -323,7 +325,7 @@ final class LibraryModel {
     /// visible there.
     @discardableResult
     private func reloadHistory(_ session: LibrarySession) async -> [LibraryReservation]? {
-        guard !isLoadingHistory else { return history }
+        guard self.session == session, !isLoadingHistory else { return nil }
         let currentSession = generation
         isLoadingHistory = true
         historyError = nil
@@ -449,21 +451,29 @@ final class LibraryModel {
                 try Task.checkCancellation()
                 try await submitBooking(expected, key: key, baseline: baseline, session: session, generation: currentSession)
             case .cancel(let expected):
-                let current = try await repository.reservations(session.token)
-                let archived = (try? await repository.history(session.token, page: 1))?.records ?? []
-                let known = Set((current + archived + combinedReservations).filter(\.isActive).map(\.id))
-                guard generation == currentSession, expected.cancellable,
-                      known.contains(expected.id) else {
+                guard expected.cancellable else { throw LibraryIssue.selectionChanged }
+                let pages = max(1, historyPage - 1)
+                let record = try await freshReservation(expected.id, session: session, pages: pages)
+                guard generation == currentSession, record?.cancellable == true else {
                     throw LibraryIssue.selectionChanged
                 }
+                try Task.checkCancellation()
                 attempted.insert(key)
                 try await repository.cancel(session.token, reservation: expected.id)
-                attempted.remove(key)
-                feedback = "已取消预约。"
+                feedback = "已提交取消，等待学校确认"
                 await readReservations(session)
-                await reloadHistory(session)
+                let refreshed = await reloadHistory(session)
+                guard generation == currentSession else { return }
+                if refreshed?.contains(where: { $0.id == expected.id && $0.status == "CANCEL" }) == true {
+                    feedback = "已取消预约。"
+                } else if pages > 1,
+                          let confirmed = try? await freshReservation(expected.id, session: session, pages: pages),
+                          generation == currentSession, confirmed.status == "CANCEL" {
+                    feedback = "已取消预约。"
+                }
             }
         } catch {
+            guard generation == currentSession else { return }
             if (error as? LibraryIssue) != .writeUnknown { attempted.remove(key) }
             handleExpired(error)
             feedback = error.localizedDescription
@@ -474,13 +484,26 @@ final class LibraryModel {
         }
     }
 
+    private func freshReservation(_ id: String, session: LibrarySession, pages: Int) async throws -> LibraryReservation? {
+        let current = try await repository.reservations(session.token)
+        if let match = current.first(where: { $0.id == id }) { return match }
+        var checked = 0
+        for number in 1...pages {
+            try Task.checkCancellation()
+            let page = try await repository.history(session.token, page: number)
+            if let match = page.records.first(where: { $0.id == id }) { return match }
+            checked += page.records.count
+            if page.records.isEmpty || checked >= page.total { break }
+        }
+        return nil
+    }
+
     /// Capture every record that exists before the write, from both the current
     /// and history lists, so verification can only accept a record created by
     /// this attempt.
     private func readBaseline(_ session: LibrarySession, generation: UUID) async -> [LibraryReservation]? {
         guard await readReservations(session) != nil, self.generation == generation else { return nil }
-        await reloadHistory(session)
-        guard self.generation == generation else { return nil }
+        guard await reloadHistory(session) != nil, self.generation == generation else { return nil }
         return combinedReservations
     }
 
