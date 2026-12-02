@@ -2,11 +2,13 @@ import SwiftUI
 import SwiftData
 
 struct HomeView: View {
+    @Environment(\.appearance) private var appearance
     let timetable: TimetableModel
     let manual: ManualTimetable
     let classrooms: ClassroomModel
     let planner: LocalPlanner
     let services: ServiceDirectory
+    let power: PowerModel
     let navigate: (CampusDestination) -> Void
     let openSettings: () -> Void
     let openService: (CampusService) -> Void
@@ -141,7 +143,7 @@ struct HomeView: View {
         return PocketCard {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
-                    PocketIconBadge(icon: "calendar", tint: PocketStyle.accent)
+                    PocketIconBadge(icon: "calendar", tint: appearance.accent.color)
                     Text("教学周").font(.headline).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 4)
                     Text(timetable.session.description)
@@ -229,7 +231,7 @@ struct HomeView: View {
                                minute >= start && minute < end {
                                 courseStatus("上课中", color: .green)
                             } else if course.id == next?.id {
-                                courseStatus("下一节课", color: PocketStyle.accent)
+                                courseStatus("下一节课", color: appearance.accent.color)
                             }
                             CourseRow(course: course, time: time)
                         }
@@ -336,12 +338,13 @@ struct HomeView: View {
                         .buttonStyle(.plain)
                     }
                     let powerID = classrooms.preferredCampus == .tangdaowan ? "power" : "gzkpower"
-                    if let power = services.services.first(where: { $0.id == powerID }) {
+                    if let powerService = services.services.first(where: { $0.id == powerID }) {
                         Divider()
                         Button {
-                            openService(power)
+                            openService(powerService)
                         } label: {
-                            metric(power.title, detail: power.subtitle, icon: power.icon, color: power.tint)
+                            let detail = powerID == "power" ? power.summary : powerService.subtitle
+                            metric(powerService.title, detail: detail, icon: powerService.icon, color: powerService.tint)
                         }
                         .buttonStyle(.plain)
                     }

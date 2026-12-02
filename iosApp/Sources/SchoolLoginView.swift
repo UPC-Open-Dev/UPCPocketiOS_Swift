@@ -2,6 +2,8 @@ import SwiftUI
 import WebKit
 
 struct SchoolLoginView: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let attempt: SchoolLogin
     let timetable: TimetableModel
 
@@ -38,7 +40,11 @@ struct SchoolLoginView: View {
                 .overlay {
                     if timetable.session == .verifying {
                         ZStack {
-                            Rectangle().fill(.regularMaterial)
+                            if appearance.surface.usesTransparency(reduceTransparency: reduceTransparency) {
+                                Rectangle().fill(.regularMaterial)
+                            } else {
+                                Rectangle().fill(PocketStyle.card)
+                            }
                             ProgressView("正在验证课表会话")
                         }
                     }

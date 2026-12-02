@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum CoursePalette {
-    private static let colors: [Color] = [.blue, .teal, .orange, .indigo, .pink, .green, .purple, .cyan]
+    static let colorCount = 8
 
     static func index(for name: String) -> Int {
         let key = name.trimmingCharacters(in: .whitespacesAndNewlines).precomposedStringWithCanonicalMapping
@@ -9,10 +9,12 @@ enum CoursePalette {
         for byte in key.utf8 {
             hash = (hash ^ UInt32(byte)) &* 16_777_619
         }
-        return Int(hash % UInt32(colors.count))
+        return Int(hash % UInt32(colorCount))
     }
 
-    static func color(for course: CourseMeeting) -> Color { colors[index(for: course.name)] }
+    static func color(for course: CourseMeeting, palette: AppearancePalette) -> Color {
+        palette.colors[index(for: course.name)]
+    }
 }
 
 struct TimetableGridBlock: Identifiable, Equatable {
@@ -40,6 +42,7 @@ struct TimetableGridBlock: Identifiable, Equatable {
 }
 
 struct TimetableDayLabel: View {
+    @Environment(\.appearance) private var appearance
     let day: String
     let selected: Bool
 
@@ -48,12 +51,14 @@ struct TimetableDayLabel: View {
             Text(CampusClock.weekday(day)).font(.subheadline.weight(.semibold))
             Text(CampusClock.shortDate(day)).font(.caption.monospacedDigit())
         }
-        .foregroundStyle(selected ? PocketStyle.accent : Color.primary)
+        .foregroundStyle(selected ? appearance.accent.color : Color.primary)
         .accessibilityElement(children: .combine)
     }
 }
 
 struct TimetableGrid: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let week: SchoolWeek
     let availableWidth: CGFloat
     let today: String
@@ -81,7 +86,8 @@ struct TimetableGrid: View {
             }
             .defaultScrollAnchor(.leading)
         }
-        .background(PocketStyle.card.opacity(0.92), in: RoundedRectangle(cornerRadius: 18))
+        .background(PocketStyle.card.opacity(appearance.surface.usesTransparency(reduceTransparency: reduceTransparency) ? 0.92 : 1),
+                    in: RoundedRectangle(cornerRadius: 18))
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(Color.primary.opacity(0.09)) }
         .accessibilityLabel("周课表网格")
@@ -109,7 +115,7 @@ struct TimetableGrid: View {
             }
         }
         .frame(width: axisWidth)
-        .background(PocketStyle.accent.opacity(0.06))
+        .background(appearance.accent.color.opacity(0.06))
     }
 
     private func dayColumn(_ day: String, width: CGFloat) -> some View {
@@ -122,7 +128,7 @@ struct TimetableGrid: View {
                 TimetableDayLabel(day: day, selected: selected || day == today)
                     .frame(maxWidth: .infinity)
                     .frame(height: headerHeight)
-                    .background(PocketStyle.accent.opacity(selected ? 0.19 : day == today ? 0.07 : 0))
+                    .background(appearance.accent.color.opacity(selected ? 0.19 : day == today ? 0.07 : 0))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -133,7 +139,7 @@ struct TimetableGrid: View {
                 VStack(spacing: 0) {
                     ForEach(WeekLayout.periods, id: \.self) { period in
                         Rectangle()
-                            .fill(period.isMultiple(of: 2) ? PocketStyle.accent.opacity(0.025) : Color.clear)
+                            .fill(period.isMultiple(of: 2) ? appearance.accent.color.opacity(0.025) : Color.clear)
                             .frame(height: rowHeight)
                             .overlay(alignment: .top) { separator }
                     }
@@ -154,7 +160,7 @@ struct TimetableGrid: View {
 
     private func courseButton(_ block: TimetableGridBlock, width: CGFloat) -> some View {
         let course = block.courses[0]
-        let color = CoursePalette.color(for: course)
+        let color = CoursePalette.color(for: course, palette: appearance.palette)
         let height = CGFloat(block.lastPeriod - block.firstPeriod + 1) * rowHeight - 4
         return Button {
             showDetails(block)

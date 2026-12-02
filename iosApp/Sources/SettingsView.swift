@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let timetable: TimetableModel
     let classrooms: ClassroomModel
     @State private var confirmSignOut = false
@@ -9,8 +11,37 @@ struct SettingsView: View {
         PageScroll(maxWidth: 650) {
             VStack(spacing: 14) {
                 PocketCard {
+                    @Bindable var settings = appearance
                     VStack(alignment: .leading, spacing: 12) {
-                        heading("课表会话", icon: "person.crop.circle", color: PocketStyle.accent)
+                        heading("外观", icon: "paintpalette", color: appearance.accent.color)
+                        Picker("显示模式", selection: $settings.mode) {
+                            ForEach(AppearanceMode.allCases) { Text($0.title).tag($0) }
+                        }
+                        Picker("表面样式", selection: $settings.surface) {
+                            ForEach(AppearanceSurface.allCases) { Text($0.title).tag($0) }
+                        }
+                        Picker("强调色", selection: $settings.accent) {
+                            ForEach(AppearanceAccent.allCases) { Text($0.title).tag($0) }
+                        }
+                        Picker("课表配色", selection: $settings.palette) {
+                            ForEach(AppearancePalette.allCases) { Text($0.title).tag($0) }
+                        }
+                        HStack(spacing: 4) {
+                            let colors = appearance.palette.colors
+                            ForEach(colors.indices, id: \.self) { index in
+                                Capsule().fill(colors[index]).frame(height: 8)
+                            }
+                        }
+                        .accessibilityHidden(true)
+                        if reduceTransparency && appearance.surface == .glass {
+                            Text("已按系统减弱透明度设置使用实色背景。").font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                PocketCard {
+                    VStack(alignment: .leading, spacing: 12) {
+                        heading("课表会话", icon: "person.crop.circle", color: appearance.accent.color)
                         if timetable.campusEnabled {
                             LabeledContent("状态", value: timetable.session.description)
                             if timetable.session == .signedOut {

@@ -2,7 +2,7 @@ import SwiftUI
 import Observation
 
 enum CampusServiceRoute {
-    case timetable, classrooms, directory, library, web(URL)
+    case timetable, classrooms, directory, library, campusMap, power(URL), web(URL)
 }
 
 enum ServiceCategory: String, CaseIterable, Identifiable {
@@ -61,8 +61,10 @@ final class ServiceDirectory {
     }
     private static let catalog: [CampusService] = [
         CampusService(id: "classrooms", title: "空闲教室", subtitle: CampusAccess.build.classrooms ? "两校区 · 校园网查询" : "校方查询网页", icon: "door.left.hand.open", tint: .teal, route: .classrooms, category: .study),
+        CampusService(id: "campusmap", title: "校园地图", subtitle: "两校区 · 离线步行与骑行路线", icon: "map", tint: .indigo, route: .campusMap, category: .study),
         CampusService(id: "directory", title: "校园通讯录", subtitle: "查询公开办公电话", icon: "phone.badge.waveform", tint: .teal, route: .directory, category: .campus),
-        web("power", "唐岛湾电量", "官方 HTTP 页面 · 需微信授权", "bolt.fill", .life, "http://dfcz.upc.edu.cn/ShiYou/Default.aspx"),
+        CampusService(id: "power", title: "唐岛湾电量", subtitle: "宿舍电量 · 校方查询与本机记录", icon: "bolt.fill", tint: .orange,
+                      route: .power(URL(string: "http://dfcz.upc.edu.cn/ShiYou/Default.aspx")!), category: .life),
         web("campuscard", "校园卡", "官方网页 · 学校登录", "creditcard", .life, "https://mb-xyk.upc.edu.cn/berserker-auth/cas/redirect/wislearn?targetUrl=https%3A%2F%2Fmb-xyk.upc.edu.cn%2Fplat%2F%3Fname%3DloginTransit"),
         CampusService(id: "library", title: "图书馆座位预约", subtitle: "唐岛湾图书馆", icon: "books.vertical",
                       tint: .indigo, route: .library, category: .study),
@@ -86,6 +88,7 @@ final class ServiceDirectory {
 }
 
 struct ServicesView: View {
+    @Environment(\.appearance) private var appearance
     let directory: ServiceDirectory
     let open: (CampusService) -> Void
     @Binding var category: ServiceCategory
@@ -145,7 +148,7 @@ struct ServicesView: View {
                                             .frame(width: 44, height: 44)
                                     }
                                     .buttonStyle(.plain)
-                                    .foregroundStyle(PocketStyle.accent)
+                                    .foregroundStyle(appearance.accent.color)
                                     .accessibilityLabel("\(directory.isPinned(service) ? "取消置顶" : "置顶")\(service.title)")
                                     .accessibilityAddTraits(directory.isPinned(service) ? .isSelected : [])
                                 }

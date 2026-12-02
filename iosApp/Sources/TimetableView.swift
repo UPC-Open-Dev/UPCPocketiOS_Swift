@@ -6,6 +6,7 @@ private enum TimetableLayout: String {
 }
 
 struct TimetableView: View {
+    @Environment(\.appearance) private var appearance
     let model: TimetableModel
     let manual: ManualTimetable
     @Binding var focusedDay: String?
@@ -292,7 +293,7 @@ struct TimetableView: View {
                             TimetableDayLabel(day: day, selected: selected)
                                 .padding(.horizontal, 4)
                                 .frame(minWidth: 43, minHeight: 49)
-                                .background(selected ? PocketStyle.accent.opacity(0.17) : PocketStyle.card,
+                                .background(selected ? appearance.accent.color.opacity(0.17) : PocketStyle.card,
                                             in: RoundedRectangle(cornerRadius: 12))
                         }
                         .buttonStyle(.plain)
@@ -392,6 +393,7 @@ private struct CourseGroupView: View {
 }
 
 private struct CourseDetailCard: View {
+    @Environment(\.appearance) private var appearance
     let course: CourseMeeting
     let time: BellTime?
 
@@ -399,7 +401,7 @@ private struct CourseDetailCard: View {
         PocketCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    PocketIconBadge(icon: "book", tint: CoursePalette.color(for: course))
+                    PocketIconBadge(icon: "book", tint: CoursePalette.color(for: course, palette: appearance.palette))
                     Text(course.name).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
                 }
                 Divider()

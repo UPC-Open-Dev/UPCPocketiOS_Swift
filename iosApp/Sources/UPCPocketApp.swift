@@ -8,6 +8,9 @@ struct UPCPocketApp: App {
     @State private var classrooms = ClassroomModel(service: SchoolKitService())
     @State private var services = ServiceDirectory()
     @State private var planner = LocalPlanner()
+    @State private var power = PowerModel()
+    @State private var appearance = AppearanceModel()
+
     @State private var library = LibraryModel()
     private let container: Result<ModelContainer, Error>
 
@@ -21,7 +24,9 @@ struct UPCPocketApp: App {
             switch container {
             case .success(let store):
                 CampusRootView(timetable: timetable, classrooms: classrooms, services: services, planner: planner,
-                               library: library, manual: ManualTimetable(context: store.mainContext))
+                               power: power, library: library, manual: ManualTimetable(context: store.mainContext))
+                    .environment(\.appearance, appearance)
+                    .preferredColorScheme(appearance.mode.colorScheme)
                     .modelContainer(store)
                     .environment(\.calendar, CampusClock.calendar)
                     .environment(\.timeZone, CampusClock.timeZone)
@@ -66,14 +71,16 @@ enum CampusDestination: String, CaseIterable, Identifiable {
 }
 
 private enum CampusPage: Hashable {
-    case settings, classrooms, directory, library, events, tasks
+    case settings, classrooms, directory, library, events, tasks, campusMap, power(URL)
 }
 
 struct CampusRootView: View {
+    @Environment(\.appearance) private var appearance
     let timetable: TimetableModel
     let classrooms: ClassroomModel
     let services: ServiceDirectory
     let planner: LocalPlanner
+    let power: PowerModel
     let library: LibraryModel
     @State var manual: ManualTimetable
 
@@ -114,7 +121,8 @@ struct CampusRootView: View {
             }
             #endif
         }
-        .tint(PocketStyle.accent)
+        .tint(appearance.accent.color)
+        .task { await power.restore() }
         .task {
             manual.restore()
             do {
@@ -169,6 +177,10 @@ struct CampusRootView: View {
                         LibraryView(model: library)
                     case .directory:
                         DirectoryView(preferredCampus: classrooms.preferredCampus)
+                    case .campusMap:
+                        CampusMapView(preferredCampus: classrooms.preferredCampus)
+                    case .power(let portal):
+                        PowerView(model: power, officialURL: portal) { openURL(portal) }
                     }
                 }
         }
@@ -184,7 +196,7 @@ struct CampusRootView: View {
     private func screen(_ item: CampusDestination) -> some View {
         switch item {
         case .home:
-            HomeView(timetable: timetable, manual: manual, classrooms: classrooms, planner: planner, services: services,
+            HomeView(timetable: timetable, manual: manual, classrooms: classrooms, planner: planner, services: services, power: power,
                      navigate: select, openSettings: { path.append(.settings) }, openService: openService,
                      openClassrooms: { path.append(.classrooms) }, openDirectory: { path.append(.directory) },
                      openEvents: { path.append(.events) }, openTasks: { path.append(.tasks) })
@@ -213,6 +225,10 @@ struct CampusRootView: View {
             path.append(.directory)
         case .library:
             path.append(.library)
+        case .campusMap:
+            path.append(.campusMap)
+        case .power(let portal):
+            path.append(.power(portal))
         case .web(let url):
             openURL(url)
         }
@@ -220,6 +236,7 @@ struct CampusRootView: View {
 }
 
 private struct CampusSidebar: View {
+    @Environment(\.appearance) private var appearance
     let selection: CampusDestination
     let select: (CampusDestination) -> Void
 
@@ -237,10 +254,10 @@ private struct CampusSidebar: View {
                 } label: {
                     Label(item.title, systemImage: selected ? item.selectedIcon : item.icon)
                         .font(.body.weight(selected ? .semibold : .medium))
-                        .foregroundStyle(selected ? PocketStyle.accent : Color.primary)
+                        .foregroundStyle(selected ? appearance.accent.color : Color.primary)
                         .padding(.horizontal, 12)
                         .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
-                        .background(selected ? PocketStyle.accent.opacity(0.16) : .clear,
+                        .background(selected ? appearance.accent.color.opacity(0.16) : .clear,
                                     in: RoundedRectangle(cornerRadius: 13))
                         .contentShape(Rectangle())
                 }
@@ -258,6 +275,7 @@ private struct CampusSidebar: View {
 }
 
 private struct CampusTabBar: View {
+    @Environment(\.appearance) private var appearance
     let selection: CampusDestination
     let select: (CampusDestination) -> Void
 
@@ -282,7 +300,7 @@ private struct CampusTabBar: View {
                     .foregroundStyle(selected ? .white : Color.secondary)
                     .padding(.vertical, 6)
                     .frame(maxWidth: .infinity, minHeight: 46)
-                    .background(selected ? PocketStyle.selection : .clear, in: Capsule())
+                    .background(selected ? appearance.accent.selection : .clear, in: Capsule())
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -292,7 +310,7 @@ private struct CampusTabBar: View {
         .padding(5)
         .frame(maxWidth: 480)
         .background {
-            if reduceTransparency {
+            if !appearance.surface.usesTransparency(reduceTransparency: reduceTransparency) {
                 Capsule().fill(PocketStyle.card)
             } else {
                 Capsule().fill(.regularMaterial)

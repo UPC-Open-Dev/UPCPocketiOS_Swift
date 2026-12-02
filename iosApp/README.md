@@ -2,6 +2,15 @@
 
 App 标识为 `com.upcpocket.ios`，支持 iPhone 和 iPad，最低 iOS/iPadOS 17.0。首页、课表、服务、专注在窄窗使用底栏，在宽窗使用侧栏。
 
+## Windows 侧载到 iPad
+
+1. 登录 GitHub，在对应提交成功的 Actions 运行中打开 **Artifacts**，下载 `UPCPocket-unsigned`，解压外层 ZIP 得到 `UPCPocket-unsigned.ipa`。安装前需要使用个人 Apple 账号为设备签名。 [KMP CI](https://github.com/UPC-Open-Dev/UPCPocket-iOS/actions/workflows/kmp-ci.yml)
+2. 使用 **Sideloadly** 时，按官网说明安装 Windows 依赖，通过 USB 连接并解锁 iPad，在设备上信任电脑。在 Sideloadly 中选中设备，添加 IPA，使用本人 Apple 账号启动签名和安装。 [Sideloadly 官网](https://sideloadly.io/)
+3. 使用 **AltStore Classic** 时，先用 Windows 的 AltServer 给 iPad 安装 AltStore Classic，将 IPA 传到 iPad「文件」。保持设备通过 USB 连接电脑或与 AltServer 同处一个局域网，在 **My Apps** 点 **+** 并选择该 IPA。 [AltStore Windows 安装](https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows) · [AltServer 连接](https://faq.altstore.io/altstore-classic/altserver)
+
+设备提示启用开发者模式时，打开「设置 → 隐私与安全性 → 开发者模式」，按提示重启并确认。若提示开发者未受信任，在「设置 → 通用 → VPN 与设备管理」中信任对应的个人签名。免费账号签名有效期通常为 7 天，可使用所选工具刷新。 [Apple 开发者模式说明](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device) · [AltStore 刷新说明](https://faq.altstore.io/altstore-classic/your-altstore)
+
+
 ## macOS 构建
 
 CI 使用 JDK 21、Gradle Wrapper 8.13、Xcode 26.0.1 编译共享框架，使用 Xcode 26.2 编译宿主和运行 iPad（A16）模拟器测试。项目生成脚本使用固定的 XcodeGen 2.49.0，并校验下载包的 SHA-256。

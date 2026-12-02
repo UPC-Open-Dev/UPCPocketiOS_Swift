@@ -18,14 +18,16 @@ enum PocketStyle {
         }
         return UIColor(red: 0.10, green: 0.34, blue: 0.55, alpha: 1)
     })
-    static let selection = Color(red: 0.10, green: 0.36, blue: 0.58)
 }
 
 struct PocketBackdrop: View {
+    @Environment(\.appearance) private var appearance
+
     var body: some View {
+        let glow = appearance.accent == .blue ? Color.blue : appearance.accent.color
         ZStack {
             PocketStyle.background
-            RadialGradient(colors: [Color.blue.opacity(0.15), .clear], center: .topTrailing,
+            RadialGradient(colors: [glow.opacity(0.15), .clear], center: .topTrailing,
                            startRadius: 12, endRadius: 460)
             RadialGradient(colors: [Color.mint.opacity(0.15), .clear], center: .bottomLeading,
                            startRadius: 20, endRadius: 390)
@@ -52,6 +54,7 @@ struct PageScroll<Content: View>: View {
 }
 
 struct PocketCard<Content: View>: View {
+    @Environment(\.appearance) private var appearance
     @ViewBuilder var content: () -> Content
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var scheme
@@ -63,7 +66,7 @@ struct PocketCard<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
             .background {
-                if reduceTransparency {
+                if !appearance.surface.usesTransparency(reduceTransparency: reduceTransparency) {
                     shape.fill(PocketStyle.card)
                 } else {
                     shape.fill(.thinMaterial)
@@ -77,11 +80,13 @@ struct PocketCard<Content: View>: View {
 
 struct PocketIconBadge: View {
     let icon: String
-    var tint: Color = PocketStyle.accent
+    var tint: Color? = nil
+    @Environment(\.appearance) private var appearance
     var size: CGFloat = 36
 
     var body: some View {
-        Image(systemName: icon)
+        let tint = tint ?? appearance.accent.color
+        return Image(systemName: icon)
             .font(.system(size: size * 0.45, weight: .semibold))
             .foregroundStyle(tint)
             .frame(width: size, height: size)
@@ -91,6 +96,7 @@ struct PocketIconBadge: View {
 }
 
 struct PocketChip: View {
+    @Environment(\.appearance) private var appearance
     let title: String
     let selected: Bool
     var expands = false
@@ -100,11 +106,11 @@ struct PocketChip: View {
         Button(action: action) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(selected ? PocketStyle.accent : Color.primary)
+                .foregroundStyle(selected ? appearance.accent.color : Color.primary)
                 .padding(.horizontal, 9)
                 .frame(maxWidth: expands ? .infinity : nil, minHeight: 44)
-                .background(selected ? PocketStyle.accent.opacity(0.15) : PocketStyle.card, in: Capsule())
-                .overlay { Capsule().strokeBorder(selected ? PocketStyle.accent.opacity(0.55) : Color.primary.opacity(0.08)) }
+                .background(selected ? appearance.accent.color.opacity(0.15) : PocketStyle.card, in: Capsule())
+                .overlay { Capsule().strokeBorder(selected ? appearance.accent.color.opacity(0.55) : Color.primary.opacity(0.08)) }
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -152,13 +158,14 @@ struct BusyPanel: View {
 }
 
 struct CourseRow: View {
+    @Environment(\.appearance) private var appearance
     let course: CourseMeeting
     let time: BellTime?
 
     var body: some View {
         HStack(spacing: 10) {
             Capsule()
-                .fill(CoursePalette.color(for: course))
+                .fill(CoursePalette.color(for: course, palette: appearance.palette))
                 .frame(width: 4, height: 34)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 5) {
@@ -167,7 +174,7 @@ struct CourseRow: View {
                     .foregroundStyle(.primary)
                 Text([course.periods, time?.label ?? "时间待确认"].joined(separator: " · "))
                     .font(.subheadline)
-                    .foregroundStyle(PocketStyle.accent)
+                    .foregroundStyle(appearance.accent.color)
                 if let location = course.location {
                     Label(location, systemImage: "mappin")
                         .font(.subheadline)

@@ -1,0 +1,10 @@
+Campus map data provenance
+
+campus_map.json is an unchanged copy of feature/campusmap/src/main/assets/campus_map.json from the MIT-licensed UPCPocket Android project at commit ac232ff3d7308f30d180b3cc60e80db6108bad4d.
+https://github.com/dlam12138/UPCPocket/blob/ac232ff3d7308f30d180b3cc60e80db6108bad4d/feature/campusmap/src/main/assets/campus_map.json
+
+The JSON metadata identifies the OpenStreetMap sources and the additional Tangdaowan user annotations.
+© OpenStreetMap contributors. The database is available under the Open Database License 1.0 (CampusMap-ODbL.txt).
+https://www.openstreetmap.org/copyright
+
+The Android project's MIT license is in CampusMap-MIT.txt.

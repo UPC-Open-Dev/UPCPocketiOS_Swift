@@ -75,7 +75,9 @@ jobs:
 
           let timetable: TimetableRepository = UpcPocket.shared.timetable
           let classrooms: FreeClassroomRepository = UpcPocket.shared.classrooms
+          let power: PowerRepository = UpcPocket.shared.power
           let directory: CampusDirectory? = CampusDirectory.companion.parse(raw: "")
+          let map: PocketResult<CampusMap> = CampusMap.companion.parse(raw: "")
           SWIFT
           xcrun --sdk iphonesimulator swiftc -typecheck -target arm64-apple-ios15.0-simulator \
             -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" -F "$simulator_slice" "$smoke_test"
@@ -111,9 +113,16 @@ jobs:
           with open(os.path.join(os.environ["APP_PATH"], "Info.plist"), "rb") as f:
               info = plistlib.load(f)
           assert info["CFBundleIdentifier"] == "com.upcpocket.ios"
-          assert info["MinimumOSVersion"] == "17.0"
-          assert sorted(info["UIDeviceFamily"]) == [1, 2]
+          assert info["MinimumOSVersion"] == "17.0", info.get("MinimumOSVersion")
+          assert sorted(info["UIDeviceFamily"]) == [1, 2], info.get("UIDeviceFamily")
+          ats = {"NSExceptionDomains": {"dfcz.upc.edu.cn": {"NSExceptionAllowsInsecureHTTPLoads": True}}}
+          assert info.get("NSAppTransportSecurity") == ats, info.get("NSAppTransportSecurity")
+          assert info.get("NSLocationWhenInUseUsageDescription"), "Missing foreground location description"
+          assert "NSLocationAlwaysAndWhenInUseUsageDescription" not in info
           '
+          for resource in campus_map.json CampusMap-Provenance.txt CampusMap-ODbL.txt CampusMap-MIT.txt; do
+            cmp "iosApp/Sources/CampusMapResources/$resource" "$app/CampusMapResources/$resource"
+          done
           xcrun lipo "$app/UPCPocket" -verify_arch arm64
           test ! -e "$app/embedded.mobileprovision"
           test ! -e "$app/_CodeSignature"

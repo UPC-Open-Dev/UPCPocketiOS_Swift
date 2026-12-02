@@ -27,7 +27,7 @@ final class ServiceDirectoryTests: XCTestCase {
         directory.togglePin(item)
         XCTAssertTrue(ServiceDirectory(defaults: defaults).pinned.isEmpty)
     }
-    func testDirectoryAndOfficialPowerRoutes() {
+    func testNativeMapAndPowerRoutesKeepOfficialLinksSeparate() {
         let suite = "ServiceDirectoryTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -35,8 +35,19 @@ final class ServiceDirectoryTests: XCTestCase {
         XCTAssertEqual(directory.pinned.map(\.id), ["classrooms", "directory", "calendar", "library"])
         guard let contact = directory.services.first(where: { $0.id == "directory" }),
               case .directory = contact.route else { return XCTFail("通讯录应使用原生路由") }
+        let map = directory.filtered(category: .study, query: "校园地图")
+        XCTAssertEqual(map.map(\.id), ["campusmap"])
+        guard let campusMap = map.first, case .campusMap = campusMap.route else {
+            return XCTFail("地图应使用原生路由")
+        }
+        let power = directory.filtered(category: .life, query: "唐岛湾电量")
+        XCTAssertEqual(power.map(\.id), ["power"])
+        guard let tangdaowan = power.first, case .power(let portal) = tangdaowan.route else {
+            return XCTFail("唐岛湾电量应先打开记录页面")
+        }
+        XCTAssertEqual(portal.absoluteString, "http://dfcz.upc.edu.cn/ShiYou/Default.aspx")
+        XCTAssertFalse(directory.filtered(category: .official, query: "").contains { ["power", "campusmap"].contains($0.id) })
         for (id, expected) in [
-            ("power", "http://dfcz.upc.edu.cn/ShiYou/Default.aspx"),
             ("gzkpower", "https://gzkdf.upc.edu.cn/acmswx/index.aspx"),
             ("campuscard", "https://mb-xyk.upc.edu.cn/berserker-auth/cas/redirect/wislearn?targetUrl=https%3A%2F%2Fmb-xyk.upc.edu.cn%2Fplat%2F%3Fname%3DloginTransit")
         ] {

@@ -95,6 +95,8 @@ func completeTimetableLogin(
 | `timetable.syncWeek(year:term:week:)` | 用索引中的学年和学期标识查询所选教学周。成功空周的 `meetings` 为空，且仍有七天 `dates`。 |
 | `timetable.signOut()` | 使当前会话和未完成的登录失效并清除课表缓存。返回 `nil` 表示清除成功。返回 `STORAGE` 时提示重试清除，磁盘清理标记阻止读取此前的课表，宿主会在重启后继续尝试清理。 |
 | `classrooms.query(query:)` | 接受 `FreeClassroomQuery`，包含 `Campus`、上海日期、教学楼（全部传 `全部`）和 `1...13` 范围内的节次。返回选楼项、目录和 `availableRooms`。 |
+| `UpcPocket.shared.power.cached()`、`save(building:room:kwh:)`、`clear()` | 读取、提交或清除手工记录。楼号、房间号、读数和 Unix 毫秒记录时间一起原子保存，`CACHE_MISSING` 表示尚无记录。 |
+| `UpcPocket.shared.power.estimate(amount:unitPrice:)` | 以元和元/度的十进制字符串计算预计电量，分别支持两位和四位小数，结果按四舍五入保留两位小数。无效金额或无效、为零的单价返回 `INVALID_INPUT`。 |
 | `CampusDirectory.companion.parse(raw:)` | 校验办公通讯录的 UTF-8 JSON，成功返回可查询的目录，资源损坏或不符合格式时返回 `nil`。 |
 | `directory.search(campus:keyword:)` | 校区使用 `tdw` 或 `gzk`。空搜索词列出校区办公窗口，关键词匹配单位、窗口名称、地址、号码与别名。 |
 
@@ -112,10 +114,33 @@ XcodeGen 将 `DirectoryData.json` 加入 App bundle。SwiftUI 从 bundle 加载�
 
 房间、座位、时段及预约状态使用 libseat 的服务端标识；座位图与座号模式使用同一布局数据。预约确认后复查座位、时段和验证码设置。取消前重读当前预约。写请求结果未知时刷新官方列表，并在当前 App 进程内阻止重复提交相同操作。模拟器验证使用合成响应；校方登录页和真实写入的验证分别记录。
 
+## 宿舍电量
+
+唐岛湾使用校方原始入口。本人按网页提示在微信完成授权，房间选择和读数查询由校方页面处理。可通过系统分享菜单将校方链接发到微信打开。KMP 的 `PowerRepository` 在 `Library/Application Support/UPCPocketKit` 保存最新一条手工记录，读数为非负十进制字符串，最多三位小数。保存时校验楼号和房号，读写失败返回 `STORAGE`。估算只使用本人输入的金额和单价。古镇口入口继续由独立校方页面处理。 [SwiftUI 电量页](../iosApp/Sources/PowerView.swift) · [KMP 仓库](../shared/src/commonMain/kotlin/com/upcpocket/shared/power/PowerRepository.kt)
+
+XcodeGen 从 `project.yml` 生成 `Info.plist`。ATS 的 HTTP 例外仅限 `dfcz.upc.edu.cn`，其他域名使用系统默认策略。CI 检查 IPA 中实际生成的 `NSExceptionDomains`。 [App 工程配置](../iosApp/project.yml) · [Apple ATS 域名例外](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsexceptiondomains)
+
+## 校园地图
+
+XcodeGen 将 `CampusMapResources/` 加入 App bundle。SwiftUI 加载其中的 `campus_map.json`，绘制底图和路线，并在用户点按后请求一次系统前台位置。地点检索和路线规划均在 KMP 本机完成。 [SwiftUI 地图页](../iosApp/Sources/CampusMapView.swift) · [KMP 地图](../shared/src/commonMain/kotlin/com/upcpocket/shared/campusmap/CampusMap.kt) · [定位用途配置](../iosApp/project.yml)
+
+| 方法 | 行为 |
+| --- | --- |
+| `CampusMap.companion.parse(raw:)` | 校验两校区的地图资源。无效 JSON 或无效路网返回 `PROTOCOL`。 |
+| `map.search(campus:query:)` | 校区为 `tdw` 或 `gzk`。按名称、别名、类别和片区检索带坐标地点，空关键词返回空列表。 |
+| `map.routePlaces(campus:startPlaceId:startPoint:endPlaceId:bike:)` | 起点传地点 ID 或 `MapPoint(lon:lat:)`，二选一。终点传地点 ID。坐标使用经纬度，路线优先采用可接路的已核对入口。 |
+| `map.route(campus:start:end:bike:)` | 起点与终点均传经纬度，返回有向路网中的步行或骑行路线。 |
+
+`MapRoute` 提供路径坐标、距离（米）、预计耗时（秒）和可用的终点入口名称。骑行路线可沿已有步道走到可骑路段，`bikeFromIndex` 标记上车位置，`walkFromIndex` 标记下车转步行的位置。索引从零开始，`-1` 表示该段不存在。路由参数无效返回 `INVALID_INPUT`，地点缺少接路或路网不连通返回 `CACHE_MISSING`，骑行失败时界面提供步行选项。
+
+地图数据以 ODbL 1.0 分发。随包数据、来源记录和完整许可在同一目录，地图页显示 OpenStreetMap 署名。唐岛湾楼门实际开放情况和古镇口西区路网覆盖仍按现场情况判断。 [地图数据与许可](../iosApp/Sources/CampusMapResources/) · [OpenStreetMap 许可](https://www.openstreetmap.org/copyright)
+
 ## 持久化与验收
 
 iOS 在 `Library/Caches/UPCPocketCampusTimetable` 用原子写入和 `NSFileProtectionComplete` 保存校园索引及已同步周。目录由系统排除在设备备份之外，并可由系统回收。迁入前的 `Library/Caches/UPCPocketKit` 缓存清理后重新同步。Cookie 只存在内存。清理时作废会话、撤下显示，再删除磁盘快照；删除前写入清理标记，成功后移除。Swift 宿主也保留清理待完成状态，启动优先重试。 [Apple 文件目录约定](https://developer.apple.com/documentation/foundation/using-the-file-system-effectively) · [Apple 文件保护选项](https://developer.apple.com/documentation/foundation/nsdata/writingoptions/completefileprotection)
 
 SwiftData 存储手动导入、日程和待办，CloudKit 关闭。手动课表只在恢复或导入时解码，按教学周和上海日期索引。番茄钟保存截止时间或暂停余量，前台恢复时核对是否完成。课程、日程和专注均按上海日期归集。
+
+SwiftUI 使用本机持久化保存置顶服务、外观和视图偏好。`AppearanceModel` 通过 SwiftUI 环境传播显示模式、材质和配色。番茄钟保存截止时间或暂停余量，前台恢复时核对是否完成，以截止时间记录专注归属日。课程、日程和专注均使用上海校园日期。 [外观设置](../iosApp/Sources/AppearanceModel.swift) · [本机日程与专注](../iosApp/Sources/PlannerModel.swift)
 
 CI 运行合成测试和真机目标编译。真机设备、项目方签名、校园课表会话和空闲教室传输的验收证据分别记录。 [离线试跑](../iosApp/README.md#真机离线验收)
