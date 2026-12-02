@@ -13,3 +13,5 @@ xcuserdata/
 
 # 非开源加解密实现只留在本机，绝不进入公开仓库
 iosApp/Sources/Power/PrivateVault/
+
+/.artifacts/
