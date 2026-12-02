@@ -92,25 +92,62 @@ struct LibraryReservation: Identifiable, Hashable {
 
     let seatID: String?
     let roomID: String?
+    let roomName: String?
+    let seatName: String?
 
     var isActive: Bool { ["RESERVE", "CHECK_IN", "AWAY"].contains(status) }
 
     func matches(_ booking: LibraryBooking) -> Bool {
-        guard isActive, date == booking.date,
-              let expectedStart = Self.minutes(booking.start.label) ?? Int(booking.start.id),
-              let expectedEnd = Self.minutes(booking.end.label) ?? Int(booking.end.id),
-              expectedStart >= 0, expectedEnd >= 0,
-              Self.minutes(begin) == expectedStart, Self.minutes(end) == expectedEnd else { return false }
+        guard isActive, date == booking.date else { return false }
+        let recordEnd = Self.minutes(end) ?? Int(end)
+        let expectedEnd = Self.minutes(booking.end.label) ?? Int(booking.end.id)
+        guard let recordEnd, let expectedEnd, recordEnd >= 0, recordEnd == expectedEnd else { return false }
+        let recordStart = Self.minutes(begin) ?? Int(begin)
+        let expectedStart = Self.minutes(booking.start.label) ?? Int(booking.start.id)
+        if let expectedStart, expectedStart >= 0 {
+            guard recordStart == expectedStart else { return false }
+        } else {
+            // `-1`/`现在` is resolved by the school at submit time, so the stored
+            // record starts at the actual clock time instead of the selector id.
+            guard Self.isImmediate(booking.start) else { return false }
+        }
         if let roomID, roomID != booking.room.id { return false }
         if let seatID { return seatID == booking.seat.id }
+        if let recordSeat = seatName {
+            guard Self.normalizedLocation(recordSeat) == Self.normalizedLocation(booking.seat.name) else { return false }
+            if let roomName { return Self.normalizedLocation(roomName) == Self.normalizedLocation(booking.room.name) }
+            return true
+        }
 
-        let separator = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "·-—–/：:"))
-        let place = location.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard place.hasPrefix(booking.room.name) else { return false }
-        let suffix = place.dropFirst(booking.room.name.count)
-        guard let boundary = suffix.unicodeScalars.first, separator.contains(boundary) else { return false }
-        let seat = suffix.drop(while: { $0.unicodeScalars.allSatisfy(separator.contains) })
-        return seat == booking.seat.name
+        // Older records may only carry the composed location text.
+        return Self.location(location, matches: booking)
+    }
+
+    private static func isImmediate(_ time: LibraryTime) -> Bool {
+        time.id == "-1" || time.id.lowercased() == "now" || time.label == "现在"
+    }
+
+    private static func normalizedLocation(_ value: String) -> String {
+        value.precomposedStringWithCompatibilityMapping
+            .filter { !$0.isWhitespace }
+            .lowercased()
+    }
+
+    /// Match the seat name as the trailing token of the location and accept an
+    /// optional room/building prefix before it, so `A01`, `示例阅览室 A01` and
+    /// `唐岛湾 示例阅览室-A01` match while `A010` or `A01-` do not.
+    private static func location(_ value: String, matches booking: LibraryBooking) -> Bool {
+        let place = normalizedLocation(value)
+        let room = normalizedLocation(booking.room.name)
+        let seat = normalizedLocation(booking.seat.name)
+        guard !place.isEmpty, !seat.isEmpty,
+              let range = place.range(of: seat, options: .backwards),
+              range.upperBound == place.endIndex else { return false }
+        let prefix = place[..<range.lowerBound]
+        if prefix.isEmpty { return true }
+        let separators = CharacterSet(charactersIn: "-–—·,，/：:_")
+        let trimmed = prefix.trimmingCharacters(in: separators)
+        return !room.isEmpty && !trimmed.isEmpty && trimmed.hasSuffix(room)
     }
 
     private static func minutes(_ time: String) -> Int? {
@@ -293,8 +330,10 @@ struct LibraryRepository: LibraryServing {
         let parsed = try rows.map { row in
             LibraryReservation(id: try required(row, "id"), date: try required(row, "date", "onDate"),
                                begin: try required(row, "begin"), end: try required(row, "end"),
-                               location: try required(row, "location", "loc"), status: text(row["stat"] ?? row["status"]) ?? "",
-                               seatID: text(row["seatId"]), roomID: text(row["roomId"]))
+                               location: try required(row, "location", "loc"), status: text(row["stat"] ?? row["status"])?.uppercased() ?? "",
+                               seatID: text(row["seatId"]), roomID: text(row["roomId"]),
+                               roomName: text(row["roomName"] ?? row["room"]),
+                               seatName: text(row["seatName"] ?? row["seatNo"]))
         }
         guard Set(parsed.map(\.id)).count == parsed.count else { throw LibraryIssue.invalidResponse }
         return parsed

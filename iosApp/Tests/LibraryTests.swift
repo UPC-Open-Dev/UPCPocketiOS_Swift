@@ -55,9 +55,10 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(model.confirmedReservation?.id, reservation.id)
         XCTAssertEqual(model.feedback, "预约成功")
         let bookingRoutes = fixture.requests.compactMap { $0.url?.path }.filter {
-            ["/rest/v2/freeBook", "/rest/v2/user/reservations"].contains($0)
+            ["/rest/v2/freeBook", "/rest/v2/user/reservations", "/rest/v2/history/1/50"].contains($0)
         }
-        XCTAssertEqual(bookingRoutes, ["/rest/v2/user/reservations", "/rest/v2/freeBook", "/rest/v2/user/reservations"])
+        XCTAssertEqual(bookingRoutes, ["/rest/v2/user/reservations", "/rest/v2/history/1/50",
+                                       "/rest/v2/freeBook", "/rest/v2/user/reservations"])
 
         await model.perform(.cancel(reservation))
         XCTAssertEqual(model.reservations, [])
@@ -203,6 +204,51 @@ final class LibraryTests: XCTestCase {
         XCTAssertFalse(fixture.requests.contains { $0.url?.path == "/rest/v2/freeBook" })
     }
 
+    func testFutureBookingIsConfirmedAndShownFromHistoryWhenCurrentListIsEmpty() async throws {
+        let fixture = LibraryTransportFixture()
+        fixture.booksIntoHistoryOnly = true
+        let model = try await selectedModel(fixture)
+        await model.perform(.reserve(try XCTUnwrap(model.booking)))
+
+        XCTAssertEqual(model.reservations, [])
+        XCTAssertEqual(model.activeReservations.map(\.id), ["81"])
+        XCTAssertTrue(model.pastReservations.isEmpty)
+        XCTAssertEqual(model.confirmedReservation?.id, "81")
+        XCTAssertEqual(model.feedback, "预约成功")
+
+        await model.refreshReservations()
+        XCTAssertEqual(model.activeReservations.map(\.id), ["81"])
+        XCTAssertEqual(model.confirmedReservation?.id, "81")
+    }
+
+    func testImmediateBookingMatchesActualStartAndLocationVariants() {
+        let room = LibraryRoom(id: "4", name: "示例阅览室", floor: 2)
+        let seat = LibrarySeat(id: "11", name: "A01", row: 1, column: 2, enabled: true,
+                               campusOnly: false, status: "FREE")
+        let booking = LibraryBooking(room: room, date: "2026-12-02", seat: seat,
+                                     start: LibraryTime(id: "-1", label: "现在"),
+                                     end: LibraryTime(id: "600", label: "10:00"))
+        func record(_ location: String, seatID: String? = nil, roomID: String? = nil,
+                    roomName: String? = nil, seatName: String? = nil) -> LibraryReservation {
+            LibraryReservation(id: "90", date: "2026-12-02", begin: "09:05", end: "10:00",
+                               location: location, status: "RESERVE", seatID: seatID, roomID: roomID,
+                               roomName: roomName, seatName: seatName)
+        }
+
+        XCTAssertTrue(record("A01").matches(booking))
+        XCTAssertTrue(record("示例阅览室 A01").matches(booking))
+        XCTAssertTrue(record("唐岛湾 示例阅览室-A01").matches(booking))
+        XCTAssertFalse(record("示例阅览室 A010").matches(booking))
+        XCTAssertFalse(record("示例阅览室 A01-").matches(booking))
+        XCTAssertFalse(record("其他阅览室 A01").matches(booking))
+        XCTAssertTrue(record("A01", seatID: "11").matches(booking))
+        XCTAssertFalse(record("A01", seatID: "12").matches(booking))
+        XCTAssertFalse(record("A01", roomID: "5").matches(booking))
+        XCTAssertTrue(record("A01", roomName: "示例阅览室", seatName: "A01").matches(booking))
+        XCTAssertFalse(record("A01", roomName: "其他阅览室", seatName: "A01").matches(booking))
+        XCTAssertFalse(record("A01", seatName: "A02").matches(booking))
+    }
+
     func testMapFitsDifferentWindowsAndPreservesCoordinateGaps() {
         let seats = [
             LibrarySeat(id: "1", name: "A01", row: 0, column: 0, enabled: true, campusOnly: false, status: "FREE"),
@@ -258,6 +304,8 @@ private final class LibraryTransportFixture {
 
     var baselineRows: [[String: String]] = []
     var listedRows: [[String: String]]?
+    var historyRows: [[String: String]]?
+    var booksIntoHistoryOnly = false
     var reportsExistingReservation = false
     var failBaselineRead = false
     var omitReservationPayload = false
@@ -306,6 +354,7 @@ private final class LibraryTransportFixture {
                 return (body, try XCTUnwrap(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)))
             }
             booked = true
+            if booksIntoHistoryOnly { historyRows = [row] }
             payload = NSNull()
         case "/rest/v2/user/reservations":
             if omitReservationPayload {
@@ -319,7 +368,7 @@ private final class LibraryTransportFixture {
                     onDelayedRead?()
                     payload = NSNull()
                 } else {
-                    payload = cancelled ? [] : (listedRows ?? [row])
+                    payload = cancelled || booksIntoHistoryOnly ? [] : (listedRows ?? [row])
                 }
             } else {
                 if failBaselineRead { throw URLError(.timedOut) }
@@ -338,7 +387,15 @@ private final class LibraryTransportFixture {
             cancelled = true
             payload = NSNull()
         case "/rest/v2/history/1/50":
-            payload = ["count": 1, "reservations": [row.merging(["stat": "CANCEL"]) { _, new in new }]]
+            let rows: [[String: String]]
+            if let historyRows {
+                rows = historyRows
+            } else if cancelled {
+                rows = [row.merging(["stat": "CANCEL"]) { _, new in new }]
+            } else {
+                rows = []
+            }
+            payload = ["count": rows.count, "reservations": rows]
         default:
             XCTFail("Unexpected synthetic protocol route: \(url.path)")
             throw URLError(.badServerResponse)

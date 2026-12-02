@@ -217,27 +217,29 @@ struct LibraryView: View {
 
     private var reservationSection: some View {
         Section("当前预约") {
-            if model.isLoadingReservations { ProgressView("正在读取我的预约") }
+            if model.isLoadingReservations || (model.isLoadingHistory && model.history == nil) {
+                ProgressView("正在读取我的预约")
+            }
             if let error = model.reservationError { Text(error).foregroundStyle(.secondary) }
             if let conflict = model.reservationConflict {
                 Label(conflict, systemImage: "exclamationmark.circle")
             }
-            if let list = model.reservations {
-                if list.isEmpty && model.reservationConflict == nil && model.reservationError == nil {
-                    Text("暂无当前预约。").foregroundStyle(.secondary)
-                }
-                let confirmedID = model.confirmedReservation?.id
-                let ordered = list.filter { $0.id == confirmedID } + list.filter { $0.id != confirmedID }
-                ForEach(ordered) { reservation in
-                    VStack(alignment: .leading, spacing: 6) {
-                        LabeledContent(reservation.location, value: reservation.statusLabel)
-                        Text("\(reservation.date) · \(reservation.begin)–\(reservation.end)")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        if reservation.cancellable {
-                            Button("取消预约…", role: .destructive) { confirmation = .cancel(reservation) }
-                                .disabled(model.isWriting)
-                        }
+            let list = model.activeReservations
+            if list.isEmpty && model.reservationConflict == nil && model.reservationError == nil
+                && !model.isLoadingReservations && !model.isLoadingHistory {
+                Text("暂无进行中的预约。").foregroundStyle(.secondary)
+            }
+            let confirmedID = model.confirmedReservation?.id
+            let ordered = list.filter { $0.id == confirmedID } + list.filter { $0.id != confirmedID }
+            ForEach(ordered) { reservation in
+                VStack(alignment: .leading, spacing: 6) {
+                    LabeledContent(reservation.location, value: reservation.statusLabel)
+                    Text("\(reservation.date) · \(reservation.begin)–\(reservation.end)")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    if reservation.cancellable {
+                        Button("取消预约…", role: .destructive) { confirmation = .cancel(reservation) }
+                            .disabled(model.isWriting)
                     }
                 }
             }
@@ -250,9 +252,16 @@ struct LibraryView: View {
 
     private var historySection: some View {
         Section("历史预约") {
-            if let items = model.history {
-                if items.isEmpty { Text("暂无历史预约。").foregroundStyle(.secondary) }
-                ForEach(items) { item in
+            if model.isLoadingHistory && model.history == nil {
+                ProgressView("正在读取预约记录")
+            }
+            let past = model.pastReservations
+            if let history = model.history {
+                if past.isEmpty {
+                    Text(history.isEmpty ? "暂无预约记录。" : "暂无已结束的预约。")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(past) { item in
                     VStack(alignment: .leading, spacing: 4) {
                         LabeledContent(item.location, value: item.statusLabel)
                         Text("\(item.date) · \(item.begin)–\(item.end)")
@@ -260,15 +269,23 @@ struct LibraryView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-            }
-            if let error = model.historyError { Text(error).foregroundStyle(.secondary) }
-            if model.isLoadingHistory {
-                ProgressView("正在读取历史预约")
-            } else if model.canLoadMoreHistory {
-                Button(model.history == nil ? "查看历史预约" : "加载更多") {
-                    Task { await model.loadHistory() }
+                if let error = model.historyError { Text(error).foregroundStyle(.secondary) }
+                if model.isLoadingHistory {
+                    ProgressView("正在读取历史预约")
+                } else if model.canLoadMoreHistory {
+                    Button("加载更多") {
+                        Task { await model.loadHistory() }
+                    }
+                    .disabled(model.isWriting)
                 }
-                .disabled(model.isWriting)
+            } else {
+                if let error = model.historyError {
+                    Text(error).foregroundStyle(.secondary)
+                    Button("重新读取预约记录") {
+                        Task { await model.refreshReservations() }
+                    }
+                    .disabled(model.isWriting)
+                }
             }
         }
     }
