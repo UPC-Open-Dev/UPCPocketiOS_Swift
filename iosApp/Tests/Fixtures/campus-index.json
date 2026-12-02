@@ -1,0 +1,10 @@
+{
+  "e": 0,
+  "d": {
+    "termInfo": [
+      {"year":"2025-2026", "term":"3", "startday":null},
+      {"year":"2026-2027", "term":1, "startday":"2026-9-6", "countweek":"18"}
+    ],
+    "params": {"year":"2026-2027", "term":"1", "week":"1"}
+  }
+}

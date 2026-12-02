@@ -169,7 +169,7 @@ private struct SchoolWebView: UIViewRepresentable {
                 guard !Task.isCancelled, webView.url?.absoluteString == landing else { return }
                 let cookies = await webView.configuration.websiteDataStore.httpCookieStore.allCookies()
                 guard !Task.isCancelled, webView.url?.absoluteString == landing else { return }
-                let scoped = cookies.filter(SchoolKitService.isBusinessCookie)
+                let scoped = cookies.filter(SchoolLoginPolicy.isBusinessCookie)
                 if scoped.isEmpty {
                     if explicit { onFailure(.authRequired) }
                     return

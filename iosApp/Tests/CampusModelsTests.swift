@@ -68,7 +68,7 @@ final class CampusModelsTests: XCTestCase {
     }
 
     func testRealBellScheduleDoesNotInventPeriods13And14() {
-        let service = SchoolKitService()
+        let service = NativeSchoolService()
         XCTAssertNotNil(service.time(for: 1))
         XCTAssertNotNil(service.time(for: 12))
         XCTAssertNil(service.time(for: 13))
@@ -200,7 +200,7 @@ final class CampusModelsTests: XCTestCase {
         let access = CampusAccess.build
         XCTAssertFalse(access.timetable)
         XCTAssertFalse(access.classrooms)
-        let service = SchoolKitService()
+        let service = NativeSchoolService()
         let model = TimetableModel(service: service, defaults: defaults())
         let classrooms = ClassroomModel(service: service, defaults: defaults())
         await model.restore()
@@ -222,7 +222,7 @@ final class CampusModelsTests: XCTestCase {
         ] {
             XCTAssertEqual(issue, .campusAccessDisabled)
         }
-        XCTAssertEqual(SchoolKitService.campusRequestCount, 0)
+        XCTAssertEqual(NativeSchoolService.campusRequestCount, 0)
     }
 
     func testCleanupFailureIsRetriedBeforeReadingOldCacheAfterRestart() async {

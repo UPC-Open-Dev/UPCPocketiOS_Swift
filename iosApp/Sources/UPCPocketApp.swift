@@ -4,8 +4,8 @@ import SwiftData
 @main
 @MainActor
 struct UPCPocketApp: App {
-    @State private var timetable = TimetableModel(service: SchoolKitService())
-    @State private var classrooms = ClassroomModel(service: SchoolKitService())
+    @State private var timetable = TimetableModel(service: NativeSchoolService())
+    @State private var classrooms = ClassroomModel(service: NativeSchoolService())
     @State private var services = ServiceDirectory()
     @State private var planner = LocalPlanner()
     @State private var powerQuery = PowerQueryModel()
@@ -351,7 +351,7 @@ private struct OfflineValidationMetrics: View {
     var body: some View {
         VStack(alignment: .trailing, spacing: 2) {
             TimelineView(.periodic(from: .now, by: 0.25)) { _ in
-                Text("Campus API requests: \(SchoolKitService.campusRequestCount)")
+                Text("Campus API requests: \(NativeSchoolService.campusRequestCount)")
                     .accessibilityIdentifier("campusRequestCount")
             }
             if ProcessInfo.processInfo.environment["UPCPOCKET_UI_TEST_REMINDERS"] == "1" {
