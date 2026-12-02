@@ -1,14 +1,13 @@
 import SwiftUI
 import UIKit
-import UPCPocketKit
 
 struct DirectoryView: View {
     @State private var campus: CampusChoice
     @State private var keyword = ""
     private static let directory: CampusDirectory? = {
         guard let url = Bundle.main.url(forResource: "DirectoryData", withExtension: "json"),
-              let raw = try? String(contentsOf: url, encoding: .utf8) else { return nil }
-        return CampusDirectory.companion.parse(raw: raw)
+              let data = try? Data(contentsOf: url) else { return nil }
+        return CampusDirectory(data: data)
     }()
 
     init(preferredCampus: CampusChoice) {

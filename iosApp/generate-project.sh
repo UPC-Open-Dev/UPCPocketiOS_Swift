@@ -17,6 +17,4 @@ else
   generator="$tool_dir/xcodegen/bin/xcodegen"
 fi
 
-mkdir -p iosApp/Frameworks
-ditto shared/build/XCFrameworks/release/UPCPocketKit.xcframework iosApp/Frameworks/UPCPocketKit.xcframework
 "$generator" generate --spec iosApp/project.yml

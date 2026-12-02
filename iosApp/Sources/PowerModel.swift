@@ -1,45 +1,17 @@
 import Foundation
 import Observation
-import UPCPocketKit
 
-struct PowerEntry: Equatable {
+struct PowerEntry: Equatable, Sendable {
     let building: String
     let room: String
     let kwh: String
     let recordedAt: Date
 }
 
-@MainActor
-protocol PowerStorage {
+protocol PowerStorage: Sendable {
     func read() async -> Result<PowerEntry, PocketIssue>
     func save(building: String, room: String, kwh: String) async -> Result<PowerEntry, PocketIssue>
     func clear() async -> Result<Void, PocketIssue>
-}
-
-@MainActor
-private struct SharedPowerStorage: PowerStorage {
-    func read() async -> Result<PowerEntry, PocketIssue> {
-        do { return convert(try await UpcPocket.shared.power.cached()) } catch { return .failure(.unexpected) }
-    }
-    func save(building: String, room: String, kwh: String) async -> Result<PowerEntry, PocketIssue> {
-        do { return convert(try await UpcPocket.shared.power.save(building: building, room: room, kwh: kwh)) }
-        catch { return .failure(.unexpected) }
-    }
-    func clear() async -> Result<Void, PocketIssue> {
-        do {
-            let result = try await UpcPocket.shared.power.clear()
-            if let error = result.error { return .failure(PocketIssue(sharedCode: error.name)) }
-            return result.value != nil ? .success(()) : .failure(.invalidResponse)
-        } catch { return .failure(.unexpected) }
-    }
-    private func convert(_ result: PocketResult<PowerRecord>) -> Result<PowerEntry, PocketIssue> {
-        if let value = result.value {
-            return .success(PowerEntry(building: value.building, room: value.room, kwh: value.kwh,
-                                       recordedAt: Date(timeIntervalSince1970: Double(value.recordedAtEpochMillis) / 1000)))
-        }
-        if let error = result.error { return .failure(PocketIssue(sharedCode: error.name)) }
-        return .failure(.invalidResponse)
-    }
 }
 
 @MainActor
@@ -53,7 +25,9 @@ final class PowerModel {
     @ObservationIgnored private let storage: any PowerStorage
     @ObservationIgnored private var generation = UUID()
 
-    init() { storage = SharedPowerStorage() }
+    private static let sharedStorage = ManualPowerStore()
+
+    init() { storage = Self.sharedStorage }
     init(storage: any PowerStorage) { self.storage = storage }
     var summary: String { entry.map { "\($0.building) \($0.room) · \($0.kwh) 度（手工记录）" } ?? "尚无电量记录" }
 
@@ -84,9 +58,8 @@ final class PowerModel {
         }
     }
     func calculate(amount: String, price: String) {
-        let result = UpcPocket.shared.power.estimate(amount: amount, unitPrice: price)
-        if let value = result.value {
-            estimate = value as String
+        if let value = PowerEstimate.kwh(amount: amount, unitPrice: price) {
+            estimate = value
             estimateIssue = nil
         } else {
             estimate = nil

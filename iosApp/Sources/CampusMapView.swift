@@ -1,7 +1,6 @@
 import SwiftUI
 import CoreLocation
 import Observation
-import UPCPocketKit
 
 @MainActor
 @Observable
@@ -92,6 +91,7 @@ struct CampusMapView: View {
     @State private var useLocation = false
     @State private var bike = false
     @State private var route: MapRoute?
+    @State private var routeRequest: RouteRequest?
     @State private var message = ""
     @State private var offerWalking = false
     @State private var scale: CGFloat = 1
@@ -142,8 +142,11 @@ struct CampusMapView: View {
             .scrollDismissesKeyboard(.interactively)
         }
         .navigationTitle("校园地图")
-        .task { load() }
-        .onDisappear { location.cancel() }
+        .task { await load() }
+        .task(id: routeRequest?.id) {
+            if let routeRequest { await plan(routeRequest) }
+        }
+        .onDisappear { location.cancel(); routeRequest = nil }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { location.cancel() }
         }
@@ -224,6 +227,7 @@ struct CampusMapView: View {
     }
 
     private func clearRoute() {
+        routeRequest = nil
         route = nil
         message = ""
         offerWalking = false
@@ -244,26 +248,55 @@ struct CampusMapView: View {
         clearRoute()
     }
 
-    private func load() {
+    private func load() async {
         guard !didLoad else { return }
-        defer { didLoad = true }
-        guard let url = Bundle.main.url(forResource: "campus_map", withExtension: "json", subdirectory: "CampusMapResources"),
-              let raw = try? String(contentsOf: url, encoding: .utf8) else { return }
-        engine = CampusMap.companion.parse(raw: raw).value
+        let load = Task.detached(priority: .userInitiated) {
+            guard let url = Bundle.main.url(forResource: "campus_map", withExtension: "json", subdirectory: "CampusMapResources"),
+                  let data = try? Data(contentsOf: url) else { return nil as CampusMap? }
+            return try? CampusMap(data: data)
+        }
+        let result = await load.value
+        guard !Task.isCancelled else { return }
+        engine = result
+        didLoad = true
+    }
+
+    private struct RouteRequest: Sendable {
+        let id = UUID()
+        let campus: String
+        let start: String?
+        let point: MapPoint?
+        let end: String
+        let bike: Bool
     }
 
     private func calculate(_ data: MapCampus) {
         clearRoute()
-        guard let engine, let end else { message = "请选择起点和终点。"; return }
+        guard engine != nil, let end else { message = "请选择起点和终点。"; return }
         if !useLocation && start?.id == end.id { message = "请分别选择不同的起点和终点。"; return }
         let origin = useLocation ? location.point.map { MapPoint(lon: $0.longitude, lat: $0.latitude) } : nil
         guard origin != nil || (!useLocation && start != nil) else {
             message = useLocation ? "当前位置已过期或尚未获取，请重新定位。" : "请选择起点，或先获取当前位置。"
             return
         }
-        let result = engine.routePlaces(campus: data.id, startPlaceId: useLocation ? nil : start?.id,
-                                        startPoint: origin, endPlaceId: end.id, bike: bike)
-        route = result.value
+        routeRequest = RouteRequest(campus: data.id, start: useLocation ? nil : start?.id,
+                                    point: origin, end: end.id, bike: bike)
+        message = "正在规划路线…"
+    }
+
+    private func plan(_ request: RouteRequest) async {
+        guard let engine else { return }
+        let computation = Task.detached(priority: .userInitiated) {
+            try engine.routePlaces(campus: request.campus, startPlaceId: request.start, startPoint: request.point,
+                                   endPlaceId: request.end, bike: request.bike)
+        }
+        let result = await withTaskCancellationHandler {
+            await computation.result
+        } onCancel: {
+            computation.cancel()
+        }
+        guard !Task.isCancelled, routeRequest?.id == request.id else { return }
+        route = try? result.get()
         if let route {
             setScale(1)
             message = "路线约 \(Int(route.meters)) 米，\(Int(ceil(route.seconds / 60))) 分钟。"
@@ -271,10 +304,10 @@ struct CampusMapView: View {
             if route.bikeFromIndex > 0 { message += " 请步行至蓝色上车点。" }
             if route.walkFromIndex >= 0 { message += " 请在橙色标记处下车步行。" }
             message += " 路线从已有道路开始，现场请留意通行条件。"
-        } else if result.error?.name == "INVALID_INPUT" {
+        } else if case .failure(let error) = result, error as? PocketIssue == .invalidInput {
             message = "当前起点或终点不在已录入的校区范围内，请重新选择。"
         } else {
-            offerWalking = bike && result.error?.name == "CACHE_MISSING"
+            if case .failure(let error) = result { offerWalking = request.bike && error as? PocketIssue == .cacheMissing }
             message = offerWalking ? "没有可用的骑行路线，可以尝试步行。" : "附近缺少可连接的路线，请试一个附近的地点。"
         }
     }
@@ -302,7 +335,7 @@ private struct CampusMapCanvas: View {
             }
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color.green.opacity(0.08)))
             for shape in data.geometry {
-                let points = shape.displayPoints
+                let points = shape.points
                 guard let first = points.first, points.count > 1 else { continue }
                 var path = Path()
                 path.move(to: xy(first))
@@ -332,8 +365,8 @@ private struct CampusMapCanvas: View {
                 }
             }
             let locationPoint = location.map { MapPoint(lon: $0.longitude, lat: $0.latitude) }
-            if let point = start?.displayPoint { dot(xy(point), color: .teal, context: context) }
-            if let point = end?.displayPoint { dot(xy(point), color: .red, context: context) }
+            if let point = start?.point { dot(xy(point), color: .teal, context: context) }
+            if let point = end?.point { dot(xy(point), color: .red, context: context) }
             if let point = locationPoint { dot(xy(point), color: .blue, context: context) }
         }
         .accessibilityLabel("校园离线地图，北方朝上")

@@ -45,7 +45,7 @@ final class ServiceDirectoryTests: XCTestCase {
         guard let tangdaowan = power.first, case .power(let portal) = tangdaowan.route else {
             return XCTFail("唐岛湾电量应先打开记录页面")
         }
-        XCTAssertEqual(portal.absoluteString, "http://dfcz.upc.edu.cn/ShiYou/Default.aspx")
+        XCTAssertEqual(portal.absoluteString, "https://dfcz.upc.edu.cn/ShiYou/Default.aspx")
         XCTAssertFalse(directory.filtered(category: .official, query: "").contains { ["power", "campusmap"].contains($0.id) })
         for (id, expected) in [
             ("gzkpower", "https://gzkdf.upc.edu.cn/acmswx/index.aspx"),
