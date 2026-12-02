@@ -49,4 +49,5 @@ KMP CI 在 Ubuntu 和 Windows 上编译 common metadata 并运行 JVM 测试。m
 
 ## 上游参考
 
-Android 原项目为 [dlam12138/UPCPocket](https://github.com/dlam12138/UPCPocket)。模块、接口和本地存储的移植依据见 [Android 原版调查](docs/android-reference.md)。
+- Android 原项目为 [dlam12138/UPCPocket](https://github.com/dlam12138/UPCPocket)。模块、接口和本地存储的移植依据见 [Android 原版调查](docs/android-reference.md)。
+- iOS 功能边界与界面交互参考了 [Salvation7/UPCPocket-iOS](https://github.com/Salvation7/UPCPocket-iOS)（仅作思路与边界参考，网络协议、业务状态与本地缓存均按本项目 KMP + SwiftUI 架构独立实现）。
