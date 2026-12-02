@@ -1,5 +1,8 @@
 # UPCPocketKit 接入 SwiftUI
 
+> 本页保留 KMP 对照组的宿主接入约定。实验分支的当前实现参见 [原生 Swift 架构](native-swift-architecture.md) 与 [开发说明](../iosApp/README.md)；对应旧工程可用 `git show baseline/kmp:iosApp/README.md` 查看。
+
+
 `shared/` 使用根目录的 Gradle Wrapper 和版本目录构建 `UPCPocketKit`。`iosApp/` 用 XcodeGen 生成 App 工程，通过 `SchoolKitService` 适配 SwiftUI 需要的状态和页面数据。 [App 构建与试跑](../iosApp/README.md) · [Swift 适配层](../iosApp/Sources/SchoolService.swift)
 
 ## 从 GitHub Actions 获取框架

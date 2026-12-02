@@ -57,14 +57,11 @@ final class CampusModelsTests: XCTestCase {
         XCTAssertEqual(CoursePalette.index(for: "Café"), CoursePalette.index(for: "Cafe\u{0301}"))
     }
 
-    func testActionableErrorMapping() {
-        for issue in [PocketIssue.invalidInput, .authRequired, .loginInProgress, .superseded, .cacheMissing, .network, .timeout, .upstream, .invalidResponse, .responseTooLarge, .storage] {
-            XCTAssertEqual(PocketIssue(sharedCode: issue.rawValue), issue)
+    func testActionableCampusErrors() {
+        for issue in [PocketIssue.invalidInput, .authRequired, .loginInProgress, .superseded, .cacheMissing, .network, .timeout, .upstream, .invalidResponse, .responseTooLarge, .storage, .cancelled, .campusAccessDisabled, .blockedPage, .webConnection, .unexpected] {
             XCTAssertFalse(issue.title.isEmpty)
             XCTAssertFalse(issue.detail.isEmpty)
         }
-        XCTAssertEqual(PocketIssue(sharedCode: "UNKNOWN"), .unexpected)
-        XCTAssertEqual(PocketIssue(sharedCode: nil), .unexpected)
     }
 
     func testRealBellScheduleDoesNotInventPeriods13And14() {

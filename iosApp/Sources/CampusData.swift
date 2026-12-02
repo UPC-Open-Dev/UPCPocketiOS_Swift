@@ -224,27 +224,23 @@ enum LoadPhase<Value> {
     }
 }
 
-enum PocketIssue: String, Error {
-    case invalidInput = "INVALID_INPUT"
-    case authRequired = "AUTH_REQUIRED"
-    case loginInProgress = "LOGIN_IN_PROGRESS"
-    case superseded = "SUPERSEDED"
+enum PocketIssue: Error {
+    case invalidInput
+    case authRequired
+    case loginInProgress
+    case superseded
     case cancelled
-    case cacheMissing = "CACHE_MISSING"
-    case network = "NETWORK"
-    case timeout = "TIMEOUT"
-    case upstream = "UPSTREAM"
-    case invalidResponse = "PROTOCOL"
-    case responseTooLarge = "RESPONSE_TOO_LARGE"
-    case storage = "STORAGE"
-    case campusAccessDisabled = "CAMPUS_ACCESS_DISABLED"
+    case cacheMissing
+    case network
+    case timeout
+    case upstream
+    case invalidResponse
+    case responseTooLarge
+    case storage
+    case campusAccessDisabled
     case blockedPage
     case webConnection
     case unexpected
-
-    init(sharedCode: String?) {
-        self = sharedCode.flatMap(Self.init(rawValue:)) ?? .unexpected
-    }
 
     var title: String {
         switch self {

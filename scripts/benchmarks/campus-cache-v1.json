@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "index": {
+    "terms": [
+      {
+        "year": "2026-2027",
+        "term": "1",
+        "label": "2026-2027 秋季",
+        "startDate": "2026-09-06",
+        "totalWeeks": 18
+      }
+    ],
+    "currentTerm": {
+      "year": "2026-2027",
+      "term": "1",
+      "label": "2026-2027 秋季",
+      "startDate": "2026-09-06",
+      "totalWeeks": 18
+    },
+    "currentWeek": 1,
+    "fetchedAtEpochMillis": 1788750000000
+  },
+  "weeks": [
+    {
+      "term": {
+        "year": "2026-2027",
+        "term": "1",
+        "label": "2026-2027 秋季",
+        "startDate": "2026-09-06",
+        "totalWeeks": 18
+      },
+      "week": 1,
+      "dates": [
+        "2026-09-06",
+        "2026-09-07",
+        "2026-09-08",
+        "2026-09-09",
+        "2026-09-10",
+        "2026-09-11",
+        "2026-09-12"
+      ],
+      "meetings": [
+        {
+          "courseId": "TEST-01",
+          "name": "示例课程",
+          "date": "2026-09-07",
+          "isoWeekday": 1,
+          "sourcePeriods": [
+            6,
+            3,
+            2,
+            2
+          ],
+          "teachingWeeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            7,
+            9
+          ],
+          "weekLabel": "1 - 5周，7,9",
+          "weekType": "0",
+          "teacher": "示例教师",
+          "location": "示例楼 101",
+          "credit": null,
+          "courseType": null,
+          "examType": null,
+          "id": "2026-09-07/c_2/0/2",
+          "startPeriod": 2,
+          "endPeriod": 3
+        },
+        {
+          "courseId": "TEST-01",
+          "name": "示例课程",
+          "date": "2026-09-07",
+          "isoWeekday": 1,
+          "sourcePeriods": [
+            6,
+            3,
+            2,
+            2
+          ],
+          "teachingWeeks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            7,
+            9
+          ],
+          "weekLabel": "1 - 5周，7,9",
+          "weekType": "0",
+          "teacher": "示例教师",
+          "location": "示例楼 101",
+          "credit": null,
+          "courseType": null,
+          "examType": null,
+          "id": "2026-09-07/c_2/0/6",
+          "startPeriod": 6,
+          "endPeriod": 6
+        }
+      ],
+      "fetchedAtEpochMillis": 1788750000000
+    }
+  ]
+}
