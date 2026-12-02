@@ -271,6 +271,35 @@ final class LibraryTests: XCTestCase {
         }
     }
 
+    func testHistoryAcceptsNullEmptyAndArrayShapes() throws {
+        XCTAssertEqual(try LibraryRepository.parseHistory(NSNull()).records, [])
+        XCTAssertEqual(try LibraryRepository.parseHistory(NSNull()).total, 0)
+        let empty: [String: Any] = ["count": 0, "reservations": NSNull()]
+        XCTAssertEqual(try LibraryRepository.parseHistory(empty).total, 0)
+        let missing: [String: Any] = ["count": 0]
+        XCTAssertEqual(try LibraryRepository.parseHistory(missing).records, [])
+        XCTAssertThrowsError(try LibraryRepository.parseHistory(["count": 2] as [String: Any]))
+
+        let array: [[String: Any]] = [["id": "90", "date": "2026-12-02", "begin": "09:00",
+                                       "end": "10:00", "loc": "示例阅览室 A01", "stat": "RESERVE"]]
+        let page = try LibraryRepository.parseHistory(array)
+        XCTAssertEqual(page.records.map(\.id), ["90"])
+        XCTAssertEqual(page.total, 1)
+        XCTAssertTrue(page.records[0].isActive)
+    }
+
+    func testHistoryCountMismatchStillShowsReturnedRows() throws {
+        let rows: [[String: Any]] = [
+            ["id": "90", "date": "2026-12-02", "begin": "09:00", "end": "10:00",
+             "loc": "示例阅览室 A01", "stat": "RESERVE"],
+            ["id": "91", "date": "2026-12-02", "begin": "10:00", "end": "11:00",
+             "loc": "示例阅览室 A02", "stat": "RESERVE"]
+        ]
+        let page = try LibraryRepository.parseHistory(["count": 1, "reservations": rows] as [String: Any])
+        XCTAssertEqual(page.records.map(\.id), ["90", "91"])
+        XCTAssertEqual(page.total, 2)
+    }
+
     func testMalformedWriteResponseIsNotSuccess() {
         XCTAssertThrowsError(try LibraryRepository.parseEnvelope(Data(#"{"data":null}"#.utf8), write: true)) {
             XCTAssertEqual($0 as? LibraryIssue, .writeUnknown)
