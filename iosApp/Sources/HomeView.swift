@@ -8,7 +8,7 @@ struct HomeView: View {
     let classrooms: ClassroomModel
     let planner: LocalPlanner
     let services: ServiceDirectory
-    let power: PowerModel
+    let power: PowerQueryModel
     let navigate: (CampusDestination) -> Void
     let openSettings: () -> Void
     let openService: (CampusService) -> Void

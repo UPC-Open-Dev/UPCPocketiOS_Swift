@@ -37,10 +37,12 @@ targets:
         MARKETING_VERSION: '1.2'
         CURRENT_PROJECT_VERSION: '3'
       configs:
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphonesimulator*]: $(inherited) OFFLINE_UI_TESTING CAMPUS_TIMETABLE_PILOT CAMPUS_CLASSROOMS_PILOT CAMPUS_LIBRARY_PILOT CAMPUS_POWER_PILOT
         CampusPilot:
           PRODUCT_BUNDLE_IDENTIFIER[sdk=iphonesimulator*]: com.upcpocket.ios.campus-pilot
           INFOPLIST_KEY_CFBundleDisplayName: UPCPocket 校园测试
-          SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphonesimulator*]: $(inherited) CAMPUS_TIMETABLE_PILOT CAMPUS_CLASSROOMS_PILOT CAMPUS_LIBRARY_PILOT
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphonesimulator*]: $(inherited) CAMPUS_TIMETABLE_PILOT CAMPUS_CLASSROOMS_PILOT CAMPUS_LIBRARY_PILOT CAMPUS_POWER_PILOT
     dependencies:
       - framework: Frameworks/UPCPocketKit.xcframework
         embed: false

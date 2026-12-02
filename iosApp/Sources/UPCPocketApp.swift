@@ -8,7 +8,7 @@ struct UPCPocketApp: App {
     @State private var classrooms = ClassroomModel(service: SchoolKitService())
     @State private var services = ServiceDirectory()
     @State private var planner = LocalPlanner()
-    @State private var power = PowerModel()
+    @State private var powerQuery = PowerQueryModel()
     @State private var appearance = AppearanceModel()
 
     @State private var library = LibraryModel()
@@ -44,7 +44,8 @@ struct UPCPocketApp: App {
         switch container {
         case .success(let store):
             CampusRootView(timetable: timetable, classrooms: classrooms, services: services, planner: planner,
-                           power: power, library: library, manual: ManualTimetable(context: store.mainContext))
+                           powerQuery: powerQuery, library: library,
+                           manual: ManualTimetable(context: store.mainContext))
                 .environment(\.appearance, appearance)
                 .preferredColorScheme(appearance.mode.colorScheme)
                 .modelContainer(store)
@@ -99,7 +100,7 @@ struct CampusRootView: View {
     let classrooms: ClassroomModel
     let services: ServiceDirectory
     let planner: LocalPlanner
-    let power: PowerModel
+    let powerQuery: PowerQueryModel
     let library: LibraryModel
     @State var manual: ManualTimetable
 
@@ -141,7 +142,6 @@ struct CampusRootView: View {
             #endif
         }
         .tint(appearance.accent.color)
-        .task { await power.restore() }
         .task {
             manual.restore()
             do {
@@ -199,7 +199,7 @@ struct CampusRootView: View {
                     case .campusMap:
                         CampusMapView(preferredCampus: classrooms.preferredCampus)
                     case .power(let portal):
-                        PowerView(model: power, officialURL: portal) { openURL(portal) }
+                        PowerView(model: powerQuery, officialURL: portal)
                     }
                 }
         }
@@ -215,7 +215,8 @@ struct CampusRootView: View {
     private func screen(_ item: CampusDestination) -> some View {
         switch item {
         case .home:
-            HomeView(timetable: timetable, manual: manual, classrooms: classrooms, planner: planner, services: services, power: power,
+            HomeView(timetable: timetable, manual: manual, classrooms: classrooms, planner: planner, services: services,
+                     power: powerQuery,
                      navigate: select, openSettings: { path.append(.settings) }, openService: openService,
                      openClassrooms: { path.append(.classrooms) }, openDirectory: { path.append(.directory) },
                      openEvents: { path.append(.events) }, openTasks: { path.append(.tasks) })
