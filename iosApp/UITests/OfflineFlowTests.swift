@@ -84,9 +84,18 @@ final class OfflineFlowTests: XCTestCase {
         let narrowed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in app.frame.width < full.width * 0.85 },
                                                  object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [narrowed], timeout: 5), .completed)
+        let farCorner = app.buttons["B01，可选"]
+        let mapFits = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in first.isHittable && farCorner.isHittable }, object: nil
+        )
+        let fitted = XCTWaiter.wait(for: [mapFits], timeout: 8)
+        if fitted != .completed {
+            let screenshot = XCTAttachment(screenshot: app.screenshot())
+            screenshot.name = "Narrow iPad seat map"
+            add(screenshot)
+        }
+        XCTAssertEqual(fitted, .completed)
         XCTAssertTrue(app.staticTexts["已选 A01"].exists)
-        XCTAssertTrue(first.isHittable)
-        XCTAssertTrue(app.buttons["B01，可选"].isHittable)
     }
 
     @MainActor

@@ -92,6 +92,11 @@ struct LibraryView: View {
                     .onChange(of: seatMode) { _, newMode in
                         if newMode == .layout { scroll.scrollTo("librarySeatMapRow", anchor: .center) }
                     }
+                    .onChange(of: viewport.size) { _, _ in
+                        if mode == .book && seatMode == .layout {
+                            scroll.scrollTo("librarySeatMapRow", anchor: .center)
+                        }
+                    }
             }
         }
     }
@@ -185,7 +190,7 @@ struct LibraryView: View {
                     }
                 } else {
                     LibrarySeatMap(layout: layout, selected: model.seat, select: select)
-                        .frame(height: max(0, viewportHeight - 24))
+                        .frame(height: max(0, viewportHeight - 64))
                         .id(model.room?.id)
                         .id("librarySeatMapRow")
                 }
