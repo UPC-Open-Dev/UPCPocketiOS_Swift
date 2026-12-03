@@ -1,0 +1,17 @@
+.gradle/
+.kotlin/
+build/
+.idea/
+*.iml
+local.properties
+.DS_Store
+DerivedData/
+xcuserdata/
+/iosApp/Frameworks/UPCPocketKit.xcframework/
+/iosApp/UPCPocket.xcodeproj/
+/iosApp/Info.plist
+
+# 非开源加解密实现只留在本机，绝不进入公开仓库
+iosApp/Sources/Power/PrivateVault/
+
+/.artifacts/

@@ -1,0 +1,5 @@
+# Synthetic V3 fixture
+
+`upstream-v3.json` uses the UPCPocket Android V3 export format. The fixture contains
+synthetic course, teacher and room values. See [UPSTREAM-LICENSE.txt](UPSTREAM-LICENSE.txt)
+for the Android UPCPocket MIT license and attribution.

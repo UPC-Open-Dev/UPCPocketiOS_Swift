@@ -1,0 +1,2288 @@
+{
+  "offices": [
+    {
+      "id": "admissions-620f0d0a5c",
+      "unit": "本科招生办公室",
+      "aliases": [
+        "本科招生办",
+        "招生办"
+      ],
+      "name": "本科招生办公室",
+      "campus": "tdw",
+      "address": "行政办公楼901-3",
+      "phones": [
+        {
+          "number": "0532-86983086",
+          "label": "招生咨询"
+        },
+        {
+          "number": "0532-86981305",
+          "label": "办公室"
+        }
+      ],
+      "sources": [
+        "https://jwc.upc.edu.cn/cxcyjyglbgs_18576/list.htm",
+        "https://jwc.upc.edu.cn/2022/0916/c18507a384244/page.htm",
+        "https://csun.upc.edu.cn/2024/0613/c4443a433979/page.htm",
+        "https://youth.upc.edu.cn/2026/0713/c11148a497047/page.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "administration-019fa844ba",
+      "unit": "党委办公室、校长办公室",
+      "aliases": [
+        "校办",
+        "学校办公室",
+        "党办",
+        "校长办公室"
+      ],
+      "name": "学校综合值班",
+      "campus": "tdw",
+      "address": "行政办公楼103",
+      "phones": [
+        {
+          "number": "0532-86981279",
+          "label": "学校综合值班"
+        }
+      ],
+      "sources": [
+        "https://office.upc.edu.cn/ryzz/list.htm",
+        "https://office.upc.edu.cn/btlm/"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "security-9839f08f47",
+      "unit": "保卫处",
+      "aliases": [
+        "保卫部"
+      ],
+      "name": "校园出入咨询",
+      "campus": "tdw",
+      "address": "",
+      "phones": [
+        {
+          "number": "0532-86981215",
+          "label": "综合科"
+        }
+      ],
+      "sources": [
+        "https://gac.upc.edu.cn/1345/list.htm",
+        "https://ast.upc.edu.cn/_upload/article/files/94/cc/72b73d3842528b181117e7beb5bf/5de7b7af-118c-4ebc-a3d3-b4a401200cf6.pdf"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "security-ba1f8bf70d",
+      "unit": "保卫处",
+      "aliases": [
+        "保卫部"
+      ],
+      "name": "综合科（户籍）",
+      "campus": "tdw",
+      "address": "大学生活动中心一楼南侧",
+      "phones": [
+        {
+          "number": "0532-86981215",
+          "label": "户籍"
+        }
+      ],
+      "sources": [
+        "https://gac.upc.edu.cn/1345/list.htm",
+        "https://rsc.upc.edu.cn/2024/0322/c2280a426222/page.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "education-development-83a6562d31",
+      "unit": "教育发展中心",
+      "aliases": [],
+      "name": "留学培训项目",
+      "campus": "tdw",
+      "address": "留培楼D201",
+      "phones": [
+        {
+          "number": "0532-86980911",
+          "label": ""
+        },
+        {
+          "number": "0532-86980913",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sdlx.upc.edu.cn/2026/0520/c16086a280384/page.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "education-development-461d144b6a",
+      "unit": "教育发展中心",
+      "aliases": [],
+      "name": "合作办学项目",
+      "campus": "tdw",
+      "address": "长江西路66号培训楼",
+      "phones": [
+        {
+          "number": "0532-86981276",
+          "label": "工程管理硕士项目"
+        }
+      ],
+      "sources": [
+        "https://zwhz.upc.edu.cn/",
+        "https://jyfz.upc.edu.cn/2026/1020/c8270a503341/page.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "archives-1b70258c77",
+      "unit": "档案与校史馆",
+      "aliases": [
+        "档案馆",
+        "校史馆"
+      ],
+      "name": "档案利用窗口",
+      "campus": "tdw",
+      "address": "图书馆总馆六楼0631",
+      "phones": [
+        {
+          "number": "0532-86981938",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://dag.upc.edu.cn/14848/list.htm",
+        "https://dag.upc.edu.cn/14851/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "graduate-school-c07b2006a0",
+      "unit": "研究生院",
+      "aliases": [
+        "研招办",
+        "研究生招生办"
+      ],
+      "name": "研究生院招生办公室",
+      "campus": "tdw",
+      "address": "行政办公楼601",
+      "phones": [
+        {
+          "number": "0532-86981390",
+          "label": ""
+        },
+        {
+          "number": "0532-86981979",
+          "label": ""
+        },
+        {
+          "number": "0532-86983117",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://gs.upc.edu.cn/22470/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "academic-affairs-eb873ff7d4",
+      "unit": "教务处",
+      "aliases": [
+        "运行科",
+        "学籍科",
+        "教务"
+      ],
+      "name": "教学运行与服务中心（教学运行）",
+      "campus": "tdw",
+      "address": "行政办公楼107",
+      "phones": [
+        {
+          "number": "0532-86981302",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://jwc.upc.edu.cn/473/list.htm",
+        "https://jwc.upc.edu.cn/2019/0318/c18518a199702/page.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "academic-affairs-16830f7cf1",
+      "unit": "教务处",
+      "aliases": [
+        "运行科",
+        "学籍科",
+        "教务"
+      ],
+      "name": "教学运行与服务中心（学籍学业）",
+      "campus": "tdw",
+      "address": "行政办公楼107",
+      "phones": [
+        {
+          "number": "0532-86981303",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://jwc.upc.edu.cn/473/list.htm",
+        "https://jwc.upc.edu.cn/2026/0920/c18518a500567/page.htm",
+        "https://cce.upc.edu.cn/2024/0321/c17967a426109/pagem.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "employment-56b3e69c8e",
+      "unit": "学生就业指导中心",
+      "aliases": [
+        "就业中心",
+        "就业指导中心"
+      ],
+      "name": "就业平台咨询",
+      "campus": "tdw",
+      "address": "学生就业指导中心110",
+      "phones": [
+        {
+          "number": "0532-86981519",
+          "label": "平台咨询"
+        }
+      ],
+      "sources": [
+        "https://career.upc.edu.cn/career/news/gwy",
+        "https://csun.upc.edu.cn/19487/list.htm",
+        "https://career.upc.edu.cn/career/news/view/tzgg/123830911098818560"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "employment-fb99969484",
+      "unit": "学生就业指导中心",
+      "aliases": [
+        "就业中心",
+        "就业指导中心"
+      ],
+      "name": "就业手续",
+      "campus": "tdw",
+      "address": "",
+      "phones": [
+        {
+          "number": "0532-86981520",
+          "label": ""
+        },
+        {
+          "number": "0532-86983084",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://career.upc.edu.cn/career/news/gwy",
+        "https://csun.upc.edu.cn/19487/list.htm",
+        "https://career.upc.edu.cn/career/news/view/tzgg/123830911098818560"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "employment-c6332814ee",
+      "unit": "学生就业指导中心",
+      "aliases": [
+        "就业中心",
+        "就业指导中心"
+      ],
+      "name": "就业手续",
+      "campus": "gzk",
+      "address": "",
+      "phones": [
+        {
+          "number": "0532-86981075",
+          "label": ""
+        },
+        {
+          "number": "0532-86981076",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://career.upc.edu.cn/career/news/gwy",
+        "https://csun.upc.edu.cn/19487/list.htm",
+        "https://career.upc.edu.cn/career/news/view/tzgg/123830911098818560"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "student-affairs-69874d66e2",
+      "unit": "党委学生工作部",
+      "aliases": [
+        "学工部",
+        "学工处",
+        "学生工作处"
+      ],
+      "name": "学生档案",
+      "campus": "tdw",
+      "address": "校医院楼三层学工部309",
+      "phones": [
+        {
+          "number": "0532-86981510",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19496/list.htm",
+        "https://csun.upc.edu.cn/_t1756/2026/0911/c4439a499613/pagem.htm",
+        "https://csun.upc.edu.cn/_t1756/2026/0612/c4443a494938/pagem.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "student-affairs-c4a7808936",
+      "unit": "党委学生工作部",
+      "aliases": [
+        "学工部",
+        "学工处",
+        "学生工作处"
+      ],
+      "name": "学生资助中心",
+      "campus": "tdw",
+      "address": "大学生活动中心一楼东南角",
+      "phones": [
+        {
+          "number": "0532-86983247",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/_t1756/2026/0911/c4439a499649/pagem.htm",
+        "https://csun.upc.edu.cn/2026/0825/c21834a498586/page.htm",
+        "https://csun.upc.edu.cn/_t1756/2026/0920/c4442a500603/pagem.htm",
+        "https://csun.upc.edu.cn/_t1756/2026/0916/c21799a500166/pagem.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "international-cooperation-47d6801e39",
+      "unit": "国际合作与交流处",
+      "aliases": [
+        "外事处",
+        "国际处"
+      ],
+      "name": "在校生交流",
+      "campus": "tdw",
+      "address": "行政办公楼1210",
+      "phones": [
+        {
+          "number": "0532-86983652",
+          "label": "寒暑期交流"
+        },
+        {
+          "number": "0532-86981982",
+          "label": "国家公派"
+        },
+        {
+          "number": "0532-86981270",
+          "label": "学生团组审批"
+        }
+      ],
+      "sources": [
+        "https://io.upc.edu.cn/jgsz/list.htm",
+        "https://io.upc.edu.cn/eng/19884/list.htm",
+        "https://io.upc.edu.cn/2026/0702/c4616a496353/pagem.htm",
+        "https://io.upc.edu.cn/2026/0706/c4616a496632/page.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "student-union-d781d0f34b",
+      "unit": "校团委",
+      "aliases": [
+        "团委"
+      ],
+      "name": "社会实践与志愿服务",
+      "campus": "tdw",
+      "address": "大学生活动中心",
+      "phones": [
+        {
+          "number": "0532-86981162",
+          "label": "团委组织部"
+        }
+      ],
+      "sources": [
+        "https://youth.upc.edu.cn/2026/0619/c11148a495354/page.htm",
+        "https://youth.upc.edu.cn/2026/0903/c22600a498922/page.htm",
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "venues-25e3af229c",
+      "unit": "体育场馆管理中心",
+      "aliases": [
+        "体育场馆",
+        "场馆中心"
+      ],
+      "name": "体育馆值班室",
+      "campus": "tdw",
+      "address": "体育馆值班室",
+      "phones": [
+        {
+          "number": "0532-86981828",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sports.upc.edu.cn/2023/0606/c7678a405213/page.htm",
+        "https://hqc.upc.edu.cn/22198/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "finance-4306883d88",
+      "unit": "财务处",
+      "aliases": [
+        "财务",
+        "财务科"
+      ],
+      "name": "收入与人员经费管理科",
+      "campus": "tdw",
+      "address": "行政办公楼206",
+      "phones": [
+        {
+          "number": "0532-86981600",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/2026/0825/c21834a498586/page.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "geosciences-f15050b16a",
+      "unit": "地球科学与技术学院",
+      "aliases": [
+        "地学院",
+        "地球学院"
+      ],
+      "name": "学院办公室",
+      "campus": "tdw",
+      "address": "工科楼C座245",
+      "phones": [
+        {
+          "number": "0532-86981878",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://geori.upc.edu.cn/xyxz/list.htm",
+        "https://geori.upc.edu.cn/_t1927/10920/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "geosciences-61bbc690c9",
+      "unit": "地球科学与技术学院",
+      "aliases": [
+        "地学院",
+        "地球学院"
+      ],
+      "name": "本科教学办公室",
+      "campus": "tdw",
+      "address": "工科楼C座243",
+      "phones": [
+        {
+          "number": "0532-86981328",
+          "label": ""
+        },
+        {
+          "number": "0532-86983552",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://geori.upc.edu.cn/xyxz/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "geosciences-41f6febd03",
+      "unit": "地球科学与技术学院",
+      "aliases": [
+        "地学院",
+        "地球学院"
+      ],
+      "name": "学院团委",
+      "campus": "tdw",
+      "address": "工科楼C-235",
+      "phones": [
+        {
+          "number": "0532-86981880",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "geosciences-8255e7683e",
+      "unit": "地球科学与技术学院",
+      "aliases": [
+        "地学院",
+        "地球学院"
+      ],
+      "name": "研招及相关研究生教务",
+      "campus": "tdw",
+      "address": "工科楼C座243",
+      "phones": [
+        {
+          "number": "0532-86981750",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://geori.upc.edu.cn/xyxz/list.htm",
+        "https://yz.upc.edu.cn/_upload/article/files/1c/0a/e34235e649198302b606646f88ad/455ee03c-7e27-47e3-83ac-59bdc7c29351.pdf"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "petroleum-6a6f4b145b",
+      "unit": "石油工程学院",
+      "aliases": [
+        "石工学院",
+        "石工"
+      ],
+      "name": "学院办公室",
+      "campus": "tdw",
+      "address": "工科楼B座349",
+      "phones": [
+        {
+          "number": "0532-86981936",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://pe.upc.edu.cn/lxfs/list.htm",
+        "https://pe.upc.edu.cn/yqzlx/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "petroleum-f7e42a48e4",
+      "unit": "石油工程学院",
+      "aliases": [
+        "石工学院",
+        "石工"
+      ],
+      "name": "本科生教育办公室",
+      "campus": "tdw",
+      "address": "工科楼B座351",
+      "phones": [
+        {
+          "number": "0532-86981380",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://pe.upc.edu.cn/lxfs/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "petroleum-2d875b91b5",
+      "unit": "石油工程学院",
+      "aliases": [
+        "石工学院",
+        "石工"
+      ],
+      "name": "学院团委",
+      "campus": "tdw",
+      "address": "工科楼B365",
+      "phones": [
+        {
+          "number": "0532-86981989",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "petroleum-e89df24410",
+      "unit": "石油工程学院",
+      "aliases": [
+        "石工学院",
+        "石工"
+      ],
+      "name": "研招及相关研究生教务",
+      "campus": "tdw",
+      "address": "工科楼B座351",
+      "phones": [
+        {
+          "number": "0532-86981703",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://pe.upc.edu.cn/lxfs/list.htm",
+        "https://yz.upc.edu.cn/_upload/article/files/1c/0a/e34235e649198302b606646f88ad/455ee03c-7e27-47e3-83ac-59bdc7c29351.pdf"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "chemistry-61bc2e94f7",
+      "unit": "化学化工学院",
+      "aliases": [
+        "化工学院",
+        "化学院"
+      ],
+      "name": "专职辅导员办公室",
+      "campus": "gzk",
+      "address": "C2-647",
+      "phones": [
+        {
+          "number": "0532-86981570",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm",
+        "https://cce.upc.edu.cn/2555/listm.htm",
+        "https://cce.upc.edu.cn/2026/0930/c2641a501778/pagem.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "chemistry-7e05ae9dba",
+      "unit": "化学化工学院",
+      "aliases": [
+        "化工学院",
+        "化学院"
+      ],
+      "name": "分管本科教育联系",
+      "campus": "gzk",
+      "address": "惟实楼643",
+      "phones": [
+        {
+          "number": "0532-86980603",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://cce.upc.edu.cn/2557/listm.htm",
+        "https://cce.upc.edu.cn/2026/0917/c19160a500346/pagem.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "chemistry-1298096323",
+      "unit": "化学化工学院",
+      "aliases": [
+        "化工学院",
+        "化学院"
+      ],
+      "name": "学院团委",
+      "campus": "gzk",
+      "address": "C2-655",
+      "phones": [
+        {
+          "number": "0532-86981731",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "chemistry-6691e17f8f",
+      "unit": "化学化工学院",
+      "aliases": [
+        "化工学院",
+        "化学院"
+      ],
+      "name": "分管研究生教育联系",
+      "campus": "gzk",
+      "address": "惟实楼641",
+      "phones": [
+        {
+          "number": "0532-86980381",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://cce.upc.edu.cn/2557/listm.htm",
+        "https://yz.upc.edu.cn/_upload/article/files/1c/0a/e34235e649198302b606646f88ad/455ee03c-7e27-47e3-83ac-59bdc7c29351.pdf"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "mechanical-d97be22783",
+      "unit": "机电工程学院",
+      "aliases": [
+        "机电学院",
+        "机电"
+      ],
+      "name": "学院办公室",
+      "campus": "gzk",
+      "address": "惟真楼361",
+      "phones": [
+        {
+          "number": "0532-86983300",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://cmee.upc.edu.cn/2026/0908/c21202a499320/page.htm",
+        "https://cmee.upc.edu.cn/21229/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "mechanical-ef86ae9f6e",
+      "unit": "机电工程学院",
+      "aliases": [
+        "机电学院",
+        "机电"
+      ],
+      "name": "本科教学办公室",
+      "campus": "gzk",
+      "address": "惟真楼403",
+      "phones": [
+        {
+          "number": "0532-86983308",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://cmee.upc.edu.cn/21235/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "mechanical-8b6ed57fdf",
+      "unit": "机电工程学院",
+      "aliases": [
+        "机电学院",
+        "机电"
+      ],
+      "name": "学院团委",
+      "campus": "gzk",
+      "address": "C1-465-467",
+      "phones": [
+        {
+          "number": "0532-86983312",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "mechanical-d55ad71a13",
+      "unit": "机电工程学院",
+      "aliases": [
+        "机电学院",
+        "机电"
+      ],
+      "name": "研究生教育办公室",
+      "campus": "gzk",
+      "address": "惟真楼401",
+      "phones": [
+        {
+          "number": "0532-86983309",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://cmee.upc.edu.cn/21235/list.htm",
+        "https://yz.upc.edu.cn/_upload/article/files/1c/0a/e34235e649198302b606646f88ad/455ee03c-7e27-47e3-83ac-59bdc7c29351.pdf"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "pipeline-civil-84262ee4d2",
+      "unit": "储运与建筑工程学院",
+      "aliases": [
+        "储建学院",
+        "储建"
+      ],
+      "name": "学院办公室",
+      "campus": "tdw",
+      "address": "工科楼D座245",
+      "phones": [
+        {
+          "number": "0532-86981822",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://cj.upc.edu.cn/xybgs/list.htm",
+        "https://cj.upc.edu.cn/3688/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "pipeline-civil-0ae12d8d4f",
+      "unit": "储运与建筑工程学院",
+      "aliases": [
+        "储建学院",
+        "储建"
+      ],
+      "name": "本科教学办公室",
+      "campus": "tdw",
+      "address": "工科楼D座247",
+      "phones": [
+        {
+          "number": "0532-86981813",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://cj.upc.edu.cn/xybgs/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "pipeline-civil-f1e571ef4f",
+      "unit": "储运与建筑工程学院",
+      "aliases": [
+        "储建学院",
+        "储建"
+      ],
+      "name": "学院团委",
+      "campus": "tdw",
+      "address": "工科楼D229",
+      "phones": [
+        {
+          "number": "0532-86981935",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "pipeline-civil-004333694a",
+      "unit": "储运与建筑工程学院",
+      "aliases": [
+        "储建学院",
+        "储建"
+      ],
+      "name": "研招及相关研究生教务",
+      "campus": "tdw",
+      "address": "工科楼D座247",
+      "phones": [
+        {
+          "number": "0532-86981332",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://cj.upc.edu.cn/xybgs/list.htm",
+        "https://yz.upc.edu.cn/_upload/article/files/1c/0a/e34235e649198302b606646f88ad/455ee03c-7e27-47e3-83ac-59bdc7c29351.pdf"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "materials-cde25f7145",
+      "unit": "材料科学与工程学院",
+      "aliases": [
+        "材料学院",
+        "材料"
+      ],
+      "name": "学院办公室",
+      "campus": "gzk",
+      "address": "惟实楼241",
+      "phones": [
+        {
+          "number": "0532-86983670",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://mse.upc.edu.cn/lxfs/list.htm",
+        "https://mse.upc.edu.cn/rcpy/list.htm",
+        "https://news.upc.edu.cn/info/1445/120873.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "materials-d1208d49d8",
+      "unit": "材料科学与工程学院",
+      "aliases": [
+        "材料学院",
+        "材料"
+      ],
+      "name": "本科教学秘书",
+      "campus": "gzk",
+      "address": "惟实楼210",
+      "phones": [
+        {
+          "number": "0532-86983751",
+          "label": ""
+        },
+        {
+          "number": "0532-86983753",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://mse.upc.edu.cn/lxfs/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "materials-950c48b9a5",
+      "unit": "材料科学与工程学院",
+      "aliases": [
+        "材料学院",
+        "材料"
+      ],
+      "name": "学院团委",
+      "campus": "gzk",
+      "address": "C2-208",
+      "phones": [
+        {
+          "number": "0532-86983732",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "materials-ba6416e97a",
+      "unit": "材料科学与工程学院",
+      "aliases": [
+        "材料学院",
+        "材料"
+      ],
+      "name": "研究生教学秘书",
+      "campus": "gzk",
+      "address": "惟实楼210",
+      "phones": [
+        {
+          "number": "0532-86983756",
+          "label": ""
+        },
+        {
+          "number": "0532-86983759",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://mse.upc.edu.cn/lxfs/list.htm",
+        "https://yz.upc.edu.cn/_upload/article/files/1c/0a/e34235e649198302b606646f88ad/455ee03c-7e27-47e3-83ac-59bdc7c29351.pdf"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "new-energy-88e270fc18",
+      "unit": "石大山能新能源学院",
+      "aliases": [
+        "新能源学院",
+        "山能学院"
+      ],
+      "name": "学院办公室",
+      "campus": "gzk",
+      "address": "惟实楼536",
+      "phones": [
+        {
+          "number": "0532-86983800",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://ne.upc.edu.cn/lxfs/list.htm",
+        "https://ne.upc.edu.cn/xygk/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "new-energy-e371d14741",
+      "unit": "石大山能新能源学院",
+      "aliases": [
+        "新能源学院",
+        "山能学院"
+      ],
+      "name": "本科教学秘书",
+      "campus": "gzk",
+      "address": "惟实楼541",
+      "phones": [
+        {
+          "number": "0532-86983814",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://ne.upc.edu.cn/lxfs/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "new-energy-b3e49ccb41",
+      "unit": "石大山能新能源学院",
+      "aliases": [
+        "新能源学院",
+        "山能学院"
+      ],
+      "name": "学院团委",
+      "campus": "gzk",
+      "address": "C2-524",
+      "phones": [
+        {
+          "number": "0532-86983810",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "new-energy-e9f6e7f7e2",
+      "unit": "石大山能新能源学院",
+      "aliases": [
+        "新能源学院",
+        "山能学院"
+      ],
+      "name": "研究生教学及招生",
+      "campus": "gzk",
+      "address": "惟实楼544",
+      "phones": [
+        {
+          "number": "0532-86983815",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://ne.upc.edu.cn/lxfs/list.htm",
+        "https://ne.upc.edu.cn/2026/0915/c14962a500060/page.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "ocean-space-a76ee39237",
+      "unit": "海洋与空间信息学院",
+      "aliases": [
+        "海空学院",
+        "海洋学院"
+      ],
+      "name": "学院公开办公室",
+      "campus": "gzk",
+      "address": "惟实楼307",
+      "phones": [
+        {
+          "number": "0532-86980518",
+          "label": "院级总联系"
+        }
+      ],
+      "sources": [
+        "https://ocean.upc.edu.cn/lxfs/list.htm",
+        "https://ocean.upc.edu.cn/2026/0930/c15098a501713/page.htm",
+        "https://ocean.upc.edu.cn/xygk/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "ocean-space-cc8dcc0686",
+      "unit": "海洋与空间信息学院",
+      "aliases": [
+        "海空学院",
+        "海洋学院"
+      ],
+      "name": "学院团委",
+      "campus": "gzk",
+      "address": "惟实楼402B",
+      "phones": [
+        {
+          "number": "0532-86983821",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "ocean-space-bf03c62a29",
+      "unit": "海洋与空间信息学院",
+      "aliases": [
+        "海空学院",
+        "海洋学院"
+      ],
+      "name": "辅导员办公室",
+      "campus": "gzk",
+      "address": "国工楼B531",
+      "phones": [
+        {
+          "number": "0532-86188603",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm",
+        "https://cmee.upc.edu.cn/2026/1020/c21262a503359/page.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "control-5e7ecc3ffd",
+      "unit": "控制科学与工程学院",
+      "aliases": [
+        "控制学院",
+        "信控学院"
+      ],
+      "name": "学院办公室",
+      "campus": "tdw",
+      "address": "工科楼E座1313",
+      "phones": [
+        {
+          "number": "0532-86981335",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://auto.upc.edu.cn/17243/list.htm",
+        "https://auto.upc.edu.cn/17239/listm.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "control-7184577410",
+      "unit": "控制科学与工程学院",
+      "aliases": [
+        "控制学院",
+        "信控学院"
+      ],
+      "name": "本科教学办公室",
+      "campus": "tdw",
+      "address": "工科楼E座1303",
+      "phones": [
+        {
+          "number": "0532-86983460",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://auto.upc.edu.cn/17243/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "control-db9b34b829",
+      "unit": "控制科学与工程学院",
+      "aliases": [
+        "控制学院",
+        "信控学院"
+      ],
+      "name": "学院团委",
+      "campus": "tdw",
+      "address": "工科楼E1307",
+      "phones": [
+        {
+          "number": "0532-86983461",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "control-e4de996d78",
+      "unit": "控制科学与工程学院",
+      "aliases": [
+        "控制学院",
+        "信控学院"
+      ],
+      "name": "研究生招生",
+      "campus": "tdw",
+      "address": "工科楼E座1303",
+      "phones": [
+        {
+          "number": "0532-86983468",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://auto.upc.edu.cn/17243/list.htm",
+        "https://yz.upc.edu.cn/_upload/article/files/1c/0a/e34235e649198302b606646f88ad/455ee03c-7e27-47e3-83ac-59bdc7c29351.pdf"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "control-15a0dbbd42",
+      "unit": "控制科学与工程学院",
+      "aliases": [
+        "控制学院",
+        "信控学院"
+      ],
+      "name": "在校研究生教学",
+      "campus": "tdw",
+      "address": "工科楼E座1313",
+      "phones": [
+        {
+          "number": "0532-86980053",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://auto.upc.edu.cn/17243/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "computing-0a238300f6",
+      "unit": "青岛软件学院、计算机科学与技术学院",
+      "aliases": [
+        "青岛软件学院",
+        "计算机科学与技术学院",
+        "计科学院",
+        "计算机学院"
+      ],
+      "name": "学院办公室",
+      "campus": "tdw",
+      "address": "工科楼E座1104",
+      "phones": [
+        {
+          "number": "0532-86983963",
+          "label": ""
+        },
+        {
+          "number": "0532-86983962",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://computer.upc.edu.cn/6284/list.htm",
+        "https://computer.upc.edu.cn/6282/"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "computing-8de35cb9f7",
+      "unit": "青岛软件学院、计算机科学与技术学院",
+      "aliases": [
+        "青岛软件学院",
+        "计算机科学与技术学院",
+        "计科学院",
+        "计算机学院"
+      ],
+      "name": "本科教学办公室",
+      "campus": "tdw",
+      "address": "工科楼E座1107",
+      "phones": [
+        {
+          "number": "0532-86981327",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://computer.upc.edu.cn/6284/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "computing-e94cf4963a",
+      "unit": "青岛软件学院、计算机科学与技术学院",
+      "aliases": [
+        "青岛软件学院",
+        "计算机科学与技术学院",
+        "计科学院",
+        "计算机学院"
+      ],
+      "name": "学院团委",
+      "campus": "tdw",
+      "address": "工科楼E1001",
+      "phones": [
+        {
+          "number": "0532-86981970",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "computing-1fa42ee584",
+      "unit": "青岛软件学院、计算机科学与技术学院",
+      "aliases": [
+        "青岛软件学院",
+        "计算机科学与技术学院",
+        "计科学院",
+        "计算机学院"
+      ],
+      "name": "研究生教务／研招",
+      "campus": "tdw",
+      "address": "工科楼E座1105",
+      "phones": [
+        {
+          "number": "0532-86981339",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://computer.upc.edu.cn/6284/list.htm",
+        "https://yz.upc.edu.cn/_upload/article/files/1c/0a/e34235e649198302b606646f88ad/455ee03c-7e27-47e3-83ac-59bdc7c29351.pdf"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "science-2125a0241a",
+      "unit": "理学院",
+      "aliases": [],
+      "name": "学院办公室",
+      "campus": "tdw",
+      "address": "文理楼261",
+      "phones": [
+        {
+          "number": "0532-86983363",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sci.upc.edu.cn/6760/list.htm",
+        "https://sci.upc.edu.cn/6757/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "science-b26f2dc7d9",
+      "unit": "理学院",
+      "aliases": [],
+      "name": "教务联系（院机关秘书）",
+      "campus": "tdw",
+      "address": "文理楼255",
+      "phones": [
+        {
+          "number": "0532-86983360",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sci.upc.edu.cn/6760/list.htm",
+        "https://jwc.upc.edu.cn/611/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "science-aa67c96814",
+      "unit": "理学院",
+      "aliases": [],
+      "name": "理科实验班管理办公室",
+      "campus": "tdw",
+      "address": "基础实验楼C416",
+      "phones": [
+        {
+          "number": "0532-86983035",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sci.upc.edu.cn/6760/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "science-70d0d27d02",
+      "unit": "理学院",
+      "aliases": [],
+      "name": "学院团委",
+      "campus": "tdw",
+      "address": "文理楼283",
+      "phones": [
+        {
+          "number": "0532-86983170",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "science-04c344b8ea",
+      "unit": "理学院",
+      "aliases": [],
+      "name": "研究生招生",
+      "campus": "tdw",
+      "address": "文理楼259",
+      "phones": [
+        {
+          "number": "0532-86983362",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sci.upc.edu.cn/6760/list.htm",
+        "https://yz.upc.edu.cn/_upload/article/files/1c/0a/e34235e649198302b606646f88ad/455ee03c-7e27-47e3-83ac-59bdc7c29351.pdf"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "economics-ef2a1d5d43",
+      "unit": "经济管理学院",
+      "aliases": [
+        "经管学院",
+        "经管"
+      ],
+      "name": "行政服务中心综合办公室",
+      "campus": "tdw",
+      "address": "文理楼",
+      "phones": [
+        {
+          "number": "0532-86981324",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sem.upc.edu.cn/xzfwzx2/list.htm",
+        "https://sem.upc.edu.cn/19678/listm.htm",
+        "https://sem.upc.edu.cn/19680/listm.htm",
+        "https://jwc.upc.edu.cn/611/list.htm",
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "economics-a9a1921ab8",
+      "unit": "经济管理学院",
+      "aliases": [
+        "经管学院",
+        "经管"
+      ],
+      "name": "行政服务中心本科教学",
+      "campus": "tdw",
+      "address": "文理楼551",
+      "phones": [
+        {
+          "number": "0532-86983291",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sem.upc.edu.cn/xzfwzx2/list.htm",
+        "https://jwc.upc.edu.cn/611/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "economics-353f5ad05f",
+      "unit": "经济管理学院",
+      "aliases": [
+        "经管学院",
+        "经管"
+      ],
+      "name": "科研办公室",
+      "campus": "tdw",
+      "address": "",
+      "phones": [
+        {
+          "number": "0532-86983290",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sem.upc.edu.cn/xzfwzx2/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "economics-2b16e7a6b2",
+      "unit": "经济管理学院",
+      "aliases": [
+        "经管学院",
+        "经管"
+      ],
+      "name": "学院团委",
+      "campus": "tdw",
+      "address": "文理楼548",
+      "phones": [
+        {
+          "number": "0532-86983293",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "economics-c7f45dcd7c",
+      "unit": "经济管理学院",
+      "aliases": [
+        "经管学院",
+        "经管"
+      ],
+      "name": "全日制研究生教学与招生",
+      "campus": "tdw",
+      "address": "",
+      "phones": [
+        {
+          "number": "0532-86983292",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sem.upc.edu.cn/xzfwzx2/list.htm",
+        "https://yz.upc.edu.cn/_upload/article/files/1c/0a/e34235e649198302b606646f88ad/455ee03c-7e27-47e3-83ac-59bdc7c29351.pdf"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "economics-80d915b32c",
+      "unit": "经济管理学院",
+      "aliases": [
+        "经管学院",
+        "经管"
+      ],
+      "name": "非全日制研究生招生",
+      "campus": "tdw",
+      "address": "",
+      "phones": [
+        {
+          "number": "0532-86983197",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sem.upc.edu.cn/xzfwzx2/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "foreign-languages-cd28f55509",
+      "unit": "外国语学院",
+      "aliases": [
+        "外院",
+        "外语学院"
+      ],
+      "name": "院级联系",
+      "campus": "tdw",
+      "address": "文理楼",
+      "phones": [
+        {
+          "number": "0532-86983435",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sfs.upc.edu.cn/",
+        "https://sfs.upc.edu.cn/2026/0908/c16784a499351/page.htm",
+        "https://jwc.upc.edu.cn/611/list.htm",
+        "https://csun.upc.edu.cn/19487/list.htm",
+        "https://sfs.upc.edu.cn/2022/0525/c16750a375909/page.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "foreign-languages-70089c0f8e",
+      "unit": "外国语学院",
+      "aliases": [
+        "外院",
+        "外语学院"
+      ],
+      "name": "本科生导师与教学联系",
+      "campus": "tdw",
+      "address": "文理楼353",
+      "phones": [
+        {
+          "number": "0532-86983214",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sfs.upc.edu.cn/2026/0624/c16785a495873/page.htm",
+        "https://jwc.upc.edu.cn/611/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "foreign-languages-d069e86d1e",
+      "unit": "外国语学院",
+      "aliases": [
+        "外院",
+        "外语学院"
+      ],
+      "name": "学院团委",
+      "campus": "tdw",
+      "address": "文理楼356",
+      "phones": [
+        {
+          "number": "0532-86980649",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "humanities-law-edb56e5adc",
+      "unit": "文法学院",
+      "aliases": [
+        "文法"
+      ],
+      "name": "院级联络及院长书记信箱",
+      "campus": "tdw",
+      "address": "文理楼",
+      "phones": [
+        {
+          "number": "0532-86983178",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://shl.upc.edu.cn/_t2097/1548/list.psp",
+        "https://shl.upc.edu.cn/_t2097/1584/list.psp",
+        "https://jwc.upc.edu.cn/611/list.htm",
+        "https://csun.upc.edu.cn/19487/list.htm",
+        "https://shl.upc.edu.cn/",
+        "https://shl.upc.edu.cn/1548/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "humanities-law-c4ddd20f0e",
+      "unit": "文法学院",
+      "aliases": [
+        "文法"
+      ],
+      "name": "院部教学联系",
+      "campus": "tdw",
+      "address": "文理楼362",
+      "phones": [
+        {
+          "number": "0532-86983231",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://jwc.upc.edu.cn/611/list.htm",
+        "https://shl.upc.edu.cn/1548/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "humanities-law-94a83fd13f",
+      "unit": "文法学院",
+      "aliases": [
+        "文法"
+      ],
+      "name": "学院团委",
+      "campus": "tdw",
+      "address": "文理楼360",
+      "phones": [
+        {
+          "number": "0532-86983212",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "marxism-c4f4d4ab68",
+      "unit": "马克思主义学院",
+      "aliases": [
+        "马院",
+        "马克思学院"
+      ],
+      "name": "学院公开窗口",
+      "campus": "tdw",
+      "address": "文理楼466",
+      "phones": [
+        {
+          "number": "0532-86983037",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://szjyb.upc.edu.cn/yjg/list.htm",
+        "https://szjyb.upc.edu.cn/xyjj/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "marxism-0f6d50fdc9",
+      "unit": "马克思主义学院",
+      "aliases": [
+        "马院",
+        "马克思学院"
+      ],
+      "name": "本科教学办公室",
+      "campus": "tdw",
+      "address": "文理楼455",
+      "phones": [
+        {
+          "number": "0532-86983352",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://szjyb.upc.edu.cn/yjg/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "marxism-890636bb13",
+      "unit": "马克思主义学院",
+      "aliases": [
+        "马院",
+        "马克思学院"
+      ],
+      "name": "学院团委",
+      "campus": "tdw",
+      "address": "文理楼460",
+      "phones": [
+        {
+          "number": "0532-86983345",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "marxism-e45fad2a8f",
+      "unit": "马克思主义学院",
+      "aliases": [
+        "马院",
+        "马克思学院"
+      ],
+      "name": "研究生招生及教学",
+      "campus": "tdw",
+      "address": "文理楼455",
+      "phones": [
+        {
+          "number": "0532-86981322",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://szjyb.upc.edu.cn/yjg/list.htm",
+        "https://yz.upc.edu.cn/_upload/article/files/1c/0a/e34235e649198302b606646f88ad/455ee03c-7e27-47e3-83ac-59bdc7c29351.pdf"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "physical-education-04a53aef4f",
+      "unit": "体育教学部",
+      "aliases": [
+        "体育部",
+        "体教部"
+      ],
+      "name": "综合办公室",
+      "campus": "tdw",
+      "address": "",
+      "phones": [
+        {
+          "number": "0532-86981312",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sports.upc.edu.cn/7639/list.htm",
+        "https://jwc.upc.edu.cn/611/list.htm",
+        "https://sports.upc.edu.cn/7637/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "physical-education-44830925a3",
+      "unit": "体育教学部",
+      "aliases": [
+        "体育部",
+        "体教部"
+      ],
+      "name": "古镇口分校区联系点",
+      "campus": "gzk",
+      "address": "古镇口体育场看台",
+      "phones": [
+        {
+          "number": "0532-86981128",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sports.upc.edu.cn/7639/list.htm",
+        "https://jwc.upc.edu.cn/611/list.htm",
+        "https://sports.upc.edu.cn/7637/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "physical-education-9ba2b1d10e",
+      "unit": "体育教学部",
+      "aliases": [
+        "体育部",
+        "体教部"
+      ],
+      "name": "本科教学、科研与运动队学籍",
+      "campus": "tdw",
+      "address": "体育馆C115",
+      "phones": [
+        {
+          "number": "0532-86981186",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sports.upc.edu.cn/7639/list.htm",
+        "https://jwc.upc.edu.cn/611/list.htm",
+        "https://sports.upc.edu.cn/"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "physical-education-54c3343491",
+      "unit": "体育教学部",
+      "aliases": [
+        "体育部",
+        "体教部"
+      ],
+      "name": "竞训与群体中心",
+      "campus": "tdw",
+      "address": "",
+      "phones": [
+        {
+          "number": "0532-86983890",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sports.upc.edu.cn/7639/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "physical-education-d71c2d2eb2",
+      "unit": "体育教学部",
+      "aliases": [
+        "体育部",
+        "体教部"
+      ],
+      "name": "学院团委",
+      "campus": "tdw",
+      "address": "体育馆C112",
+      "phones": [
+        {
+          "number": "0532-86981204",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://csun.upc.edu.cn/19487/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "physical-education-c37445046d",
+      "unit": "体育教学部",
+      "aliases": [
+        "体育部",
+        "体教部"
+      ],
+      "name": "研究生招生及教学",
+      "campus": "tdw",
+      "address": "",
+      "phones": [
+        {
+          "number": "0532-86981186",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://sports.upc.edu.cn/7639/list.htm",
+        "https://yz.upc.edu.cn/_upload/article/files/1c/0a/e34235e649198302b606646f88ad/455ee03c-7e27-47e3-83ac-59bdc7c29351.pdf"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "guanghua-energy-4b21f0339b",
+      "unit": "光华能源学院",
+      "aliases": [
+        "光华学院"
+      ],
+      "name": "学院办公室",
+      "campus": "tdw",
+      "address": "逸夫实验楼、特种实验楼",
+      "phones": [
+        {
+          "number": "0532-86983969",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://energy.upc.edu.cn/main.htm",
+        "https://news.upc.edu.cn/info/1436/119603.htm",
+        "https://skldog.upc.edu.cn/2026/0908/c21356a499364/pagem.htm",
+        "https://csun.upc.edu.cn/19487/list.htm",
+        "https://energy.upc.edu.cn/22973/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "guanghua-energy-857cf01ec8",
+      "unit": "光华能源学院",
+      "aliases": [
+        "光华学院"
+      ],
+      "name": "研究生招生",
+      "campus": "tdw",
+      "address": "逸夫楼228",
+      "phones": [
+        {
+          "number": "0532-86983970",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://energy.upc.edu.cn/22973/list.htm",
+        "https://yz.upc.edu.cn/_upload/article/files/1c/0a/e34235e649198302b606646f88ad/455ee03c-7e27-47e3-83ac-59bdc7c29351.pdf"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "guanghua-energy-7ae1a70ac3",
+      "unit": "光华能源学院",
+      "aliases": [
+        "光华学院"
+      ],
+      "name": "人才培养与团委",
+      "campus": "tdw",
+      "address": "逸夫楼228",
+      "phones": [
+        {
+          "number": "0532-86983970",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://energy.upc.edu.cn/22973/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "guanghua-energy-b069a17ad9",
+      "unit": "光华能源学院",
+      "aliases": [
+        "光华学院"
+      ],
+      "name": "科研与平台建设",
+      "campus": "tdw",
+      "address": "逸夫楼213",
+      "phones": [
+        {
+          "number": "0532-86981900",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://energy.upc.edu.cn/22973/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "huicui-354389da87",
+      "unit": "荟萃学院",
+      "aliases": [
+        "荟萃"
+      ],
+      "name": "学院办公室（实验班及专业分流）",
+      "campus": "tdw",
+      "address": "行政楼905",
+      "phones": [
+        {
+          "number": "0532-86980920",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://huicui.upc.edu.cn/3841/list.htm",
+        "https://huicui.upc.edu.cn/2026/0316/c3861a484786/page.htm",
+        "https://huicui.upc.edu.cn/gzzz/list.htm",
+        "https://huicui.upc.edu.cn/2023/1030/c3861a414830/page.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "engineering-talent-c11fe2ff40",
+      "unit": "卓越工程师学院",
+      "aliases": [
+        "卓工学院",
+        "卓工"
+      ],
+      "name": "古镇口研究生教育和卓越工程师服务窗口",
+      "campus": "gzk",
+      "address": "求是图书馆三楼师生事务服务大厅B304",
+      "phones": [
+        {
+          "number": "0532-86981083",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://gs.upc.edu.cn/22470/list.htm",
+        "https://gs.upc.edu.cn/22468/list.htm",
+        "https://gs.upc.edu.cn/2026/0312/c14664a484529/page.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "international-education-f00ec7a61c",
+      "unit": "国际教育学院",
+      "aliases": [
+        "国教学院",
+        "国际留学生"
+      ],
+      "name": "综合事务办公室",
+      "campus": "tdw",
+      "address": "留培楼A-217、A-225",
+      "phones": [
+        {
+          "number": "0532-86983101",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://cie.upc.edu.cn/gywm/jgsz.htm",
+        "https://cie.upc.edu.cn/admission_cn/gywm1/gjjyxy.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "international-education-db3cc88bcc",
+      "unit": "国际教育学院",
+      "aliases": [
+        "国教学院",
+        "国际留学生"
+      ],
+      "name": "招生事务办公室",
+      "campus": "tdw",
+      "address": "留培楼A-201",
+      "phones": [
+        {
+          "number": "0532-86983201",
+          "label": ""
+        },
+        {
+          "number": "0532-86981298",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://cie.upc.edu.cn/gywm/jgsz.htm",
+        "https://cie.upc.edu.cn/admission_cn/"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "international-education-4b84509ec5",
+      "unit": "国际教育学院",
+      "aliases": [
+        "国教学院",
+        "国际留学生"
+      ],
+      "name": "国际学生事务办公室",
+      "campus": "tdw",
+      "address": "留培楼A-201",
+      "phones": [
+        {
+          "number": "0532-86981271",
+          "label": ""
+        },
+        {
+          "number": "0532-86983187",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://cie.upc.edu.cn/gywm/jgsz.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "international-education-9ec1990e00",
+      "unit": "国际教育学院",
+      "aliases": [
+        "国教学院",
+        "国际留学生"
+      ],
+      "name": "国际学生教学事务办公室",
+      "campus": "tdw",
+      "address": "留培楼A-205",
+      "phones": [
+        {
+          "number": "0532-86983215",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://cie.upc.edu.cn/gywm/jgsz.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "international-education-6a2c75fe72",
+      "unit": "国际教育学院",
+      "aliases": [
+        "国教学院",
+        "国际留学生"
+      ],
+      "name": "签证事务办公室",
+      "campus": "tdw",
+      "address": "留培楼A-209",
+      "phones": [
+        {
+          "number": "0532-86983026",
+          "label": ""
+        },
+        {
+          "number": "0532-86981273",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://cie.upc.edu.cn/gywm/jgsz.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "distance-education-39d677c6ee",
+      "unit": "远程教育学院",
+      "aliases": [
+        "远教学院",
+        "远程教育"
+      ],
+      "name": "成人招生与青岛直属教学点",
+      "campus": "tdw",
+      "address": "培训楼B103",
+      "phones": [
+        {
+          "number": "0532-86983592",
+          "label": "招生咨询"
+        },
+        {
+          "number": "0532-86981655",
+          "label": "青岛教学点"
+        }
+      ],
+      "sources": [
+        "https://upol.upc.edu.cn/9936/list.htm",
+        "https://jwc.upc.edu.cn/2024/0624/c19431a441787/page.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "distance-education-dba166368d",
+      "unit": "远程教育学院",
+      "aliases": [
+        "远教学院",
+        "远程教育"
+      ],
+      "name": "教学运行部（教材、在线学习与作业）",
+      "campus": "tdw",
+      "address": "",
+      "phones": [
+        {
+          "number": "0532-86980661",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://upol.upc.edu.cn/9936/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "distance-education-f73a4a6f09",
+      "unit": "远程教育学院",
+      "aliases": [
+        "远教学院",
+        "远程教育"
+      ],
+      "name": "毕业及学位",
+      "campus": "tdw",
+      "address": "",
+      "phones": [
+        {
+          "number": "0532-86980662",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://upol.upc.edu.cn/9936/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "distance-education-1943940b00",
+      "unit": "远程教育学院",
+      "aliases": [
+        "远教学院",
+        "远程教育"
+      ],
+      "name": "学籍档案、学生信息和课程考试",
+      "campus": "tdw",
+      "address": "",
+      "phones": [
+        {
+          "number": "0532-86980660",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://upol.upc.edu.cn/9936/list.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    },
+    {
+      "id": "continuing-education-647574959e",
+      "unit": "继续教育学院",
+      "aliases": [
+        "继续教育",
+        "继教学院"
+      ],
+      "name": "线下培训咨询",
+      "campus": "tdw",
+      "address": "长江西路66号培训楼",
+      "phones": [
+        {
+          "number": "0532-86983514",
+          "label": ""
+        }
+      ],
+      "sources": [
+        "https://upce.upc.edu.cn/",
+        "https://upce.upc.edu.cn/2025/0701/c22259a264598/page.htm",
+        "https://jyfz.upc.edu.cn/2026/1020/c8270a503341/page.htm"
+      ],
+      "checkedOn": "2026-11-21"
+    }
+  ]
+}

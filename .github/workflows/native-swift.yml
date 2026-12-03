@@ -1,0 +1,75 @@
+name: Native Swift experiment
+
+on:
+  push:
+    branches: [main, experiment/pure-swift-native]
+  pull_request:
+    branches: [main, experiment/pure-swift-native]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unsigned-device:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: xcodebuild -version
+      - run: iosApp/generate-project.sh
+      - name: Build and inspect unsigned Release
+        run: |
+          xcodebuild build -project iosApp/UPCPocket.xcodeproj -scheme UPCPocket -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/device" \
+            CODE_SIGNING_ALLOWED=NO SWIFT_ACTIVE_COMPILATION_CONDITIONS=""
+          scripts/verify-release.sh "$RUNNER_TEMP/device/Build/Products/Release-iphoneos/UPCPocket.app"
+
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iPhone, iPad]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: xcodebuild -version
+      - run: iosApp/generate-project.sh
+      - name: Run offline Release tests
+        env:
+          SIMULATOR_FAMILY: ${{ matrix.family }}
+        run: |
+          set -euo pipefail
+          simulator_id=$(xcrun simctl list devices available --json | python3 -c '
+          import json, os, re, sys
+          runtimes = json.load(sys.stdin)["devices"]
+          version = re.compile(r"iOS-(\d+)-(\d+)(?:-(\d+))?$")
+          ios = [(tuple(int(x or 0) for x in match.groups()), devices)
+                 for runtime, devices in runtimes.items() if (match := version.search(runtime))]
+          family = os.environ["SIMULATOR_FAMILY"]
+          for _, devices in sorted(ios, key=lambda row: row[0], reverse=True):
+              preferred = next((d for d in devices if d["name"] == "iPad (A16)"), None) if family == "iPad" else None
+              match = preferred or next((d for d in devices if d["name"].startswith(family)), None)
+              if match:
+                  print(match["udid"])
+                  break
+          else:
+              sys.exit(f"No iOS simulator found for {family}")
+          ')
+          xcrun simctl bootstatus "$simulator_id" -b
+          xcodebuild test -project iosApp/UPCPocket.xcodeproj -scheme UPCPocket -configuration Release \
+            -destination "platform=iOS Simulator,id=$simulator_id" -parallel-testing-enabled NO \
+            -derivedDataPath "$RUNNER_TEMP/simulator" -resultBundlePath "$RUNNER_TEMP/Release.xcresult" \
+            ENABLE_TESTABILITY=YES SWIFT_ACTIVE_COMPILATION_CONDITIONS=OFFLINE_UI_TESTING
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: swift-synthetic-${{ matrix.family }}
+          path: ${{ runner.temp }}/Release.xcresult
+          if-no-files-found: ignore
+          retention-days: 14
