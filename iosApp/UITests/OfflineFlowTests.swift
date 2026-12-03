@@ -14,6 +14,20 @@ final class OfflineFlowTests: XCTestCase {
     }
 
     @MainActor
+    func testLibraryShowsThreeBranchesInOfflineRelease() {
+        let app = launchFixture()
+        app.buttons["服务"].tap()
+        let entry = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "图书馆座位预约")).firstMatch
+        XCTAssertTrue(entry.waitForExistence(timeout: 8))
+        entry.tap()
+        for name in ["唐岛湾图书馆", "古镇口东区图书馆", "求是图书馆"] {
+            let branch = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+            XCTAssertTrue(branch.waitForExistence(timeout: 8), name)
+        }
+        assertZeroRequests(app)
+    }
+
+    @MainActor
     func testLibrarySeatMapFitsAndRetainsSeatAcrossRotation() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -32,6 +46,10 @@ final class OfflineFlowTests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: 5))
         XCTAssertTrue(first.isHittable)
         XCTAssertTrue(last.isHittable)
+        let seatMap = XCTAttachment(screenshot: app.screenshot())
+        seatMap.name = "Numbered library seat map"
+        seatMap.lifetime = .keepAlways
+        add(seatMap)
         first.tap()
         XCTAssertTrue(app.staticTexts["已选 A01"].exists)
         let center = app.buttons["C01，可选"]
@@ -133,6 +151,20 @@ final class OfflineFlowTests: XCTestCase {
         confirmation.buttons["确认导入"].tap()
         XCTAssertTrue(course("Synthetic Course 1", in: app).waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["登录并同步"].exists)
+        XCTAssertFalse(app.buttons["节次作息"].exists)
+        let weekDays = try XCTUnwrap(weeks.first?["dates"] as? [String])
+        let firstDay = app.buttons["timetable.day.\(weekDays[0])"]
+        let lastDay = app.buttons["timetable.day.\(weekDays[6])"]
+        if !lastDay.exists { app.buttons["周网格"].tap() }
+        XCTAssertTrue(firstDay.isHittable)
+        XCTAssertTrue(lastDay.isHittable)
+        XCTAssertLessThanOrEqual(lastDay.frame.maxX, app.frame.maxX)
+        let timetable = XCTAttachment(screenshot: app.screenshot())
+        timetable.name = "Seven-column timetable"
+        timetable.lifetime = .keepAlways
+        add(timetable)
+        XCTAssertFalse(app.descendants(matching: .any)["timetable.period.13"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["timetable.period.14"].exists)
         app.buttons["下一周"].tap()
         XCTAssertTrue(course("Synthetic Course 2", in: app).waitForExistence(timeout: 8))
 

@@ -307,6 +307,32 @@ final class LibraryTests: XCTestCase {
         }
     }
 
+    func testDenseSeatMapOpensAtLegibleScaleAndCanFitTheRoom() {
+        let layout = LibraryLayout(rows: 19, columns: 29, seats: [])
+        let map = LibrarySeatMapGeometry(layout: layout, viewport: CGSize(width: 300, height: 420))
+        XCTAssertLessThan(map.fitCell, 24)
+        XCTAssertEqual(map.fitCell * map.readableZoom(labelLength: 3), 26, accuracy: 0.001)
+        XCTAssertEqual(map.clampZoom(1), 1)
+    }
+
+    func testThreeLibraryBranchesUseTheirOwnOfficialSeatServices() {
+        XCTAssertEqual(LibraryBranch.allCases.count, 3)
+        XCTAssertTrue(LibraryBranch.tangdaowan.usesNativeBooking(enabled: true))
+        XCTAssertFalse(LibraryBranch.tangdaowan.usesNativeBooking(enabled: false))
+        XCTAssertEqual(LibraryBranch.tangdaowan.reservationURL.host, "libspace.upc.edu.cn")
+        for (branch, service, appID, seatID) in [
+            (LibraryBranch.guzhenkouEast, "seat", "4197453", nil as String?),
+            (.qiushi, "seatengine", "20853788", "4258")
+        ] {
+            XCTAssertFalse(branch.usesNativeBooking(enabled: true))
+            XCTAssertEqual(branch.reservationURL.host, "office.chaoxing.com")
+            XCTAssertEqual(branch.reservationURL.path, "/front/third/apps/\(service)/index")
+            let parameters = URLComponents(url: branch.reservationURL, resolvingAgainstBaseURL: false)?.queryItems
+            XCTAssertEqual(parameters?.first { $0.name == "mappId" }?.value, appID)
+            XCTAssertEqual(parameters?.first { $0.name == "seatId" }?.value, seatID)
+        }
+    }
+
     func testHistoryAcceptsNullEmptyAndArrayShapes() throws {
         XCTAssertEqual(try LibraryRepository.parseHistory(NSNull()).records, [])
         XCTAssertEqual(try LibraryRepository.parseHistory(NSNull()).total, 0)

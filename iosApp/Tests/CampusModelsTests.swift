@@ -29,9 +29,11 @@ final class CampusModelsTests: XCTestCase {
     }
 
     func testWeekLayoutThresholdAndAccessibility() {
-        XCTAssertFalse(WeekLayout.usesColumns(width: 559, accessibilitySize: false))
-        XCTAssertTrue(WeekLayout.usesColumns(width: 560, accessibilitySize: false))
+        XCTAssertFalse(WeekLayout.usesColumns(width: 279, accessibilitySize: false))
+        XCTAssertTrue(WeekLayout.usesColumns(width: 280, accessibilitySize: false))
+        XCTAssertTrue(WeekLayout.usesColumns(width: 350, accessibilitySize: false))
         XCTAssertFalse(WeekLayout.usesColumns(width: 1000, accessibilitySize: true))
+        XCTAssertEqual(WeekLayout.periods, 1...12)
     }
 
     func testWeekGridGroupsOnlyOverlappingPeriods() {
@@ -40,15 +42,26 @@ final class CampusModelsTests: XCTestCase {
                           location: nil, teacher: nil, weeks: "")
         }
         let blocks = TimetableGridBlock.make(for: [
-            course("晚课", start: 13, end: 14),
+            course("晚课", start: 11, end: 12),
             course("早课 A", start: 1, end: 2),
             course("早课 B", start: 2, end: 4),
             course("早课 C", start: 4, end: 6),
             course("相邻课", start: 7, end: 7)
         ])
-        XCTAssertEqual(blocks.map(\.firstPeriod), [1, 7, 13])
-        XCTAssertEqual(blocks.map(\.lastPeriod), [6, 7, 14])
+        XCTAssertEqual(blocks.map(\.firstPeriod), [1, 7, 11])
+        XCTAssertEqual(blocks.map(\.lastPeriod), [6, 7, 12])
         XCTAssertEqual(blocks.map { $0.courses.map(\.id) }, [["早课 A", "早课 B", "早课 C"], ["相邻课"], ["晚课"]])
+    }
+
+    func testLegacyWeekKeepsSupportedCoursesWithoutRewritingThem() {
+        let day = "2025-09-01"
+        let courses = [12, 13, 14].map { period in
+            CourseMeeting(id: String(period), name: "合成课程", day: day, firstPeriod: period, lastPeriod: period,
+                          location: nil, teacher: nil, weeks: "")
+        }
+        let week = SchoolWeek(selection: WeekSelection(term: TermID(year: "2025", term: "1"), number: 1),
+                              days: [day], courses: courses, fetchedAt: .now)
+        XCTAssertEqual(week.courses(on: day), [courses[0]])
     }
 
     func testCoursePaletteUsesStableNormalizedNames() {
@@ -67,7 +80,7 @@ final class CampusModelsTests: XCTestCase {
     func testRealBellScheduleDoesNotInventPeriods13And14() {
         let service = NativeSchoolService()
         XCTAssertNotNil(service.time(for: 1))
-        XCTAssertNotNil(service.time(for: 12))
+        XCTAssertEqual(service.time(for: 12)?.endsAt, "21:25")
         XCTAssertNil(service.time(for: 13))
         XCTAssertNil(service.time(for: 14))
         XCTAssertNil(service.time(for: 0))
@@ -77,7 +90,7 @@ final class CampusModelsTests: XCTestCase {
         let courses = [
             CourseMeeting(id: "early", name: "早", day: "2025-09-01", firstPeriod: 1, lastPeriod: 1, location: nil, teacher: nil, weeks: ""),
             CourseMeeting(id: "next", name: "下节", day: "2025-09-01", firstPeriod: 3, lastPeriod: 3, location: nil, teacher: nil, weeks: ""),
-            CourseMeeting(id: "unknown", name: "未知", day: "2025-09-01", firstPeriod: 13, lastPeriod: 13, location: nil, teacher: nil, weeks: ""),
+            CourseMeeting(id: "unknown", name: "未知", day: "2025-09-01", firstPeriod: 12, lastPeriod: 12, location: nil, teacher: nil, weeks: ""),
             CourseMeeting(id: "tomorrow", name: "明天", day: "2025-09-02", firstPeriod: 1, lastPeriod: 1, location: nil, teacher: nil, weeks: "")
         ]
         let time: (CourseMeeting) -> BellTime? = { course in

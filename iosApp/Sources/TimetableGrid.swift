@@ -48,8 +48,14 @@ struct TimetableDayLabel: View {
 
     var body: some View {
         VStack(spacing: 3) {
-            Text(CampusClock.weekday(day)).font(.subheadline.weight(.semibold))
-            Text(CampusClock.shortDate(day)).font(.caption.monospacedDigit())
+            Text(CampusClock.weekday(day))
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.78)
+            Text(CampusClock.shortDate(day))
+                .font(.caption.monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.72)
         }
         .foregroundStyle(selected ? appearance.accent.color : Color.primary)
         .accessibilityElement(children: .combine)
@@ -68,32 +74,28 @@ struct TimetableGrid: View {
     let showDetails: (TimetableGridBlock) -> Void
 
     @Environment(\.colorScheme) private var scheme
-    @ScaledMetric(relativeTo: .caption) private var axisWidth: CGFloat = 47
-    @ScaledMetric(relativeTo: .caption) private var minimumDayWidth: CGFloat = 74
+    @ScaledMetric(relativeTo: .caption) private var regularAxisWidth: CGFloat = 47
     @ScaledMetric(relativeTo: .caption) private var rowHeight: CGFloat = 56
     @ScaledMetric(relativeTo: .subheadline) private var headerHeight: CGFloat = 54
 
     var body: some View {
-        let columnWidth = max(minimumDayWidth, (availableWidth - axisWidth) / CGFloat(max(1, week.days.count)))
+        let compact = availableWidth < 560
+        let axisWidth = min(compact ? 33 : regularAxisWidth, availableWidth / 8)
+        let columnWidth = max(0, availableWidth - axisWidth) / CGFloat(max(1, week.days.count))
         return HStack(alignment: .top, spacing: 0) {
-            axis
-            ScrollView(.horizontal) {
-                HStack(spacing: 0) {
-                    ForEach(week.days, id: \.self) { day in
-                        dayColumn(day, width: columnWidth)
-                    }
-                }
+            axis(width: axisWidth)
+            ForEach(week.days, id: \.self) { day in
+                dayColumn(day, width: columnWidth, compact: compact)
             }
-            .defaultScrollAnchor(.leading)
         }
+        .frame(width: availableWidth)
         .background(PocketStyle.card.opacity(appearance.surface.usesTransparency(reduceTransparency: reduceTransparency) ? 0.92 : 1),
                     in: RoundedRectangle(cornerRadius: 18))
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(Color.primary.opacity(0.09)) }
-        .accessibilityLabel("周课表网格")
     }
 
-    private var axis: some View {
+    private func axis(width: CGFloat) -> some View {
         VStack(spacing: 0) {
             Text("节次")
                 .font(.caption.weight(.semibold))
@@ -111,14 +113,16 @@ struct TimetableGrid: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: rowHeight)
                 .overlay(alignment: .top) { separator }
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel("第 \(period) 节，\(time(period)?.label ?? "时间待确认")")
+                .accessibilityIdentifier("timetable.period.\(period)")
             }
         }
-        .frame(width: axisWidth)
+        .frame(width: width)
         .background(appearance.accent.color.opacity(0.06))
     }
 
-    private func dayColumn(_ day: String, width: CGFloat) -> some View {
+    private func dayColumn(_ day: String, width: CGFloat, compact: Bool) -> some View {
         let selected = selectedDay == day
         let blocks = TimetableGridBlock.make(for: week.courses(on: day))
         return VStack(spacing: 0) {
@@ -134,6 +138,7 @@ struct TimetableGrid: View {
             .buttonStyle(.plain)
             .accessibilityAddTraits(selected ? .isSelected : [])
             .accessibilityHint("查看这一天的个人日程")
+            .accessibilityIdentifier("timetable.day.\(day)")
 
             ZStack(alignment: .topLeading) {
                 VStack(spacing: 0) {
@@ -146,8 +151,8 @@ struct TimetableGrid: View {
                 }
                 .accessibilityHidden(true)
                 ForEach(blocks) { block in
-                    courseButton(block, width: width)
-                        .offset(x: 3, y: CGFloat(block.firstPeriod - 1) * rowHeight + 2)
+                    courseButton(block, width: width, compact: compact)
+                        .offset(x: compact ? 1 : 3, y: CGFloat(block.firstPeriod - 1) * rowHeight + 2)
                 }
             }
         }
@@ -158,7 +163,7 @@ struct TimetableGrid: View {
         }
     }
 
-    private func courseButton(_ block: TimetableGridBlock, width: CGFloat) -> some View {
+    private func courseButton(_ block: TimetableGridBlock, width: CGFloat, compact: Bool) -> some View {
         let course = block.courses[0]
         let color = CoursePalette.color(for: course, palette: appearance.palette)
         let height = CGFloat(block.lastPeriod - block.firstPeriod + 1) * rowHeight - 4
@@ -167,17 +172,19 @@ struct TimetableGrid: View {
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(course.name)
-                    .font(.caption.weight(.semibold))
+                    .font((compact ? Font.caption2 : .caption).weight(.semibold))
+                    .minimumScaleFactor(0.85)
                     .foregroundStyle(.primary)
                     .lineLimit(height >= rowHeight * 2 ? 3 : 2)
                 if block.courses.count > 1 {
-                    Text("共 \(block.courses.count) 门").font(.caption2).foregroundStyle(.primary)
+                    Text(compact ? "+\(block.courses.count - 1)" : "共 \(block.courses.count) 门")
+                        .font(.caption2).foregroundStyle(.primary)
                 } else if let location = course.location, height >= rowHeight {
                     Text(location).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
                 }
             }
-            .padding(.horizontal, 5)
-            .frame(width: width - 6, height: height, alignment: .leading)
+            .padding(.horizontal, compact ? 3 : 5)
+            .frame(width: max(0, width - (compact ? 2 : 6)), height: height, alignment: .leading)
             .background(color.opacity(scheme == .dark ? 0.32 : 0.19), in: RoundedRectangle(cornerRadius: 8))
             .overlay(alignment: .leading) {
                 Capsule().fill(color).frame(width: 2).padding(.vertical, 5).allowsHitTesting(false)

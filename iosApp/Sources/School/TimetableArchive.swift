@@ -92,6 +92,7 @@ struct TimetableArchive {
         if let week = value.index.currentWeek {
             guard let current = value.index.currentTerm, (1...current.totalWeeks).contains(week) else { return false }
         }
+        // Decode legacy snapshots with their original bounds. SchoolWeek filters obsolete periods for display.
         return value.weeks.allSatisfy { week in
             guard terms.contains(week.term), (1...week.term.totalWeeks).contains(week.week),
                   week.dates.count == 7, let start = CampusClock.date(week.term.startDate) else { return false }

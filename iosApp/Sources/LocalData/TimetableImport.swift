@@ -114,7 +114,7 @@ enum TimetableImport {
             if day[key] is NSNull { continue }
             guard let entries = day[key] as? [[String: Any]] else { throw TimetableImportError.invalidCourse(week) }
             if entries.isEmpty { continue }
-            guard let period = Int(cell.1), (1...14).contains(period) else {
+            guard let period = Int(cell.1), WeekLayout.periods.contains(period) else {
                 throw TimetableImportError.invalidCourse(week)
             }
 
@@ -158,10 +158,10 @@ enum TimetableImport {
         if let text = value as? String,
            let match = text.trimmingCharacters(in: .whitespacesAndNewlines)
             .wholeMatch(of: /([0-9]+)(?:\.0+)?/),
-           let result = Int(match.1), (1...14).contains(result) {
+           let result = Int(match.1), WeekLayout.periods.contains(result) {
             return result
         }
-        return integer(value, within: 1...14)
+        return integer(value, within: WeekLayout.periods)
     }
 
     private static func boundedText(_ value: Any?, max: Int) -> String? {

@@ -97,6 +97,20 @@ final class SchoolBackendTests: XCTestCase {
         XCTAssertEqual(transport.requestCount, 4)
     }
 
+    func testSchoolTimetableAcceptsPeriodTwelveAndRejectsOccupiedLaterPeriods() throws {
+        let term = try XCTUnwrap(SchoolTimetable.index(from: fixture("campus-index"), now: date).terms.first)
+        let fixture = String(decoding: try fixture("campus-week"), as: UTF8.self)
+        for period in [12, 13, 14] {
+            let document = fixture.replacingOccurrences(of: #""6.0",3,2,2"#, with: String(period))
+            let result = { try SchoolTimetable.week(from: Data(document.utf8), term: term, number: 1, now: self.date) }
+            if period == 12 {
+                XCTAssertEqual(try result().meetings.map(\.endPeriod), [12])
+            } else {
+                XCTAssertThrowsError(try result()) { XCTAssertEqual($0 as? PocketIssue, .invalidResponse) }
+            }
+        }
+    }
+
     func testIndexRefreshPreservesOnlyCompatibleCachedTerms() async throws {
         let folder = try temporaryFolder()
         defer { try? FileManager.default.removeItem(at: folder) }

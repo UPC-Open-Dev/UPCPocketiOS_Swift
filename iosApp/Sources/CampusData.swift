@@ -57,10 +57,10 @@ enum CampusClock {
 }
 
 enum WeekLayout {
-    static let periods = 1...14
+    static let periods = 1...12
 
     static func usesColumns(width: CGFloat, accessibilitySize: Bool) -> Bool {
-        width >= 560 && !accessibilitySize
+        width >= 280 && !accessibilitySize
     }
 }
 
@@ -135,6 +135,10 @@ struct CourseMeeting: Identifiable, Equatable {
     let weeks: String
     var importedTime: BellTime? = nil
 
+    var hasSupportedPeriods: Bool {
+        WeekLayout.periods.contains(firstPeriod) && WeekLayout.periods.contains(lastPeriod) && firstPeriod <= lastPeriod
+    }
+
     var periods: String {
         firstPeriod == lastPeriod ? "第 \(firstPeriod) 节" : "第 \(firstPeriod)–\(lastPeriod) 节"
     }
@@ -145,7 +149,15 @@ struct SchoolWeek {
     let days: [String]
     let courses: [CourseMeeting]
     let fetchedAt: Date
-    var isImported = false
+    var isImported: Bool
+
+    init(selection: WeekSelection, days: [String], courses: [CourseMeeting], fetchedAt: Date, isImported: Bool = false) {
+        self.selection = selection
+        self.days = days
+        self.courses = courses.filter(\.hasSupportedPeriods)
+        self.fetchedAt = fetchedAt
+        self.isImported = isImported
+    }
 
     func courses(on day: String) -> [CourseMeeting] {
         courses.filter { $0.day == day }

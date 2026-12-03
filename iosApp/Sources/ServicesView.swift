@@ -66,7 +66,7 @@ final class ServiceDirectory {
         CampusService(id: "power", title: "唐岛湾电量", subtitle: "原生直查 · 加密保存", icon: "bolt.fill", tint: .orange,
                       route: .power(URL(string: "https://dfcz.upc.edu.cn/ShiYou/Default.aspx")!), category: .life),
         web("campuscard", "校园卡", "官方网页 · 学校登录", "creditcard", .life, "https://mb-xyk.upc.edu.cn/berserker-auth/cas/redirect/wislearn?targetUrl=https%3A%2F%2Fmb-xyk.upc.edu.cn%2Fplat%2F%3Fname%3DloginTransit"),
-        CampusService(id: "library", title: "图书馆座位预约", subtitle: "唐岛湾图书馆", icon: "books.vertical",
+        CampusService(id: "library", title: "图书馆座位预约", subtitle: "唐岛湾、古镇口东区与求是馆", icon: "books.vertical",
                       tint: .indigo, route: .library, category: .study),
         web("calendar", "校历", "教务处 · 学年安排", "calendar", .study, "https://jwc.upc.edu.cn/603/list.htm"),
         web("academic", "教务系统", "官方网页 · 学校登录", "graduationcap", .campus, "https://jwxt.upc.edu.cn/jsxsd/framework/xsMainV.htmlx"),

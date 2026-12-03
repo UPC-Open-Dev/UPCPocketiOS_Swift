@@ -17,7 +17,6 @@ struct TimetableView: View {
     @Environment(\.dynamicTypeSize) private var textSize
     @AppStorage("timetable.layout") private var layout: TimetableLayout = .automatic
     @State private var courseDetail: TimetableGridBlock?
-    @State private var showBellSchedule = false
     @State private var showsCampus = true
 
     private var usesCampus: Bool {
@@ -62,7 +61,6 @@ struct TimetableView: View {
             }
         }
         .timetableImport(manual) { showsCampus = false }
-        .sheet(isPresented: $showBellSchedule) { bellSchedule }
         .sheet(item: $courseDetail) { block in
             if block.courses.count == 1, let course = block.courses.first {
                 CourseDetailView(course: course, time: model.time(for: course))
@@ -109,17 +107,9 @@ struct TimetableView: View {
                 if usesCampus {
                     Label(model.session.description, systemImage: "person.crop.circle")
                         .font(.subheadline).foregroundStyle(.secondary)
-                    ViewThatFits(in: .horizontal) {
-                        HStack { syncButton; bellButton }.fixedSize(horizontal: true, vertical: false)
-                        VStack(alignment: .leading) { syncButton; bellButton }
-                    }
-                } else {
-                    HStack {
-                        bellButton
-                        if !model.campusEnabled {
-                            Link("打开校方课表", destination: CampusAccess.timetableURL)
-                        }
-                    }
+                    syncButton
+                } else if !model.campusEnabled {
+                    Link("打开校方课表", destination: CampusAccess.timetableURL)
                 }
             }
         }
@@ -143,15 +133,6 @@ struct TimetableView: View {
         }
         .buttonStyle(.borderedProminent)
         .disabled(!canSync)
-    }
-
-    private var bellButton: some View {
-        Button {
-            showBellSchedule = true
-        } label: {
-            Label("节次作息", systemImage: "clock")
-        }
-        .buttonStyle(.bordered)
     }
 
     private func termSelection(info: SchoolIndex, selected: WeekSelection) -> Binding<TermID> {
@@ -327,25 +308,7 @@ struct TimetableView: View {
         }
     }
 
-    private var bellSchedule: some View {
-        NavigationStack {
-            PageScroll(maxWidth: 560) {
-                PocketCard {
-                    VStack(alignment: .leading, spacing: 12) {
-                        ForEach(WeekLayout.periods, id: \.self) { period in
-                            if period > WeekLayout.periods.lowerBound { Divider() }
-                            LabeledContent("第 \(period) 节", value: model.time(for: period)?.label ?? "时间待确认")
-                        }
-                    }
-                }
-            }
-            .navigationTitle("节次作息")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("完成") { showBellSchedule = false } }
-            }
-        }
-    }
+
 }
 
 struct CourseDetailView: View {

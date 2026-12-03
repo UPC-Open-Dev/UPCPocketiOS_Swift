@@ -10,7 +10,7 @@
 | V3 文件和剪贴板、离线手动课表 | 原生 SwiftData、导入校验、周索引、日列表与周网格 | 保留 LocalData、ManualTimetable、TimetableImport、TimetableView，TimetableTests、OfflineFlowTests |
 | 校园登录、课表索引与周同步、今日课、校历作息 | WebKit + Kotlin 仓库，模拟器试点开关，默认 Release 只保留校方网页入口 | SchoolLoginView、SchoolService、原生校园仓库，CampusModelsTests、SchoolBackendTests，校园真网待验 |
 | 空闲教室 | Kotlin 校区/节次表单、校方目录与空闲交集，默认走官方网页 | ClassroomView、ClassroomModel、原生校园仓库，CampusModelsTests、SchoolBackendTests，校园真网待验 |
-| 图书馆座位、预约、取消、历史、验证码 | 已有 Swift URLSession / WebKit / Keychain，模拟器试点，默认提供官方入口 | 保留 Library 模块，LibraryTests 和座位图 UI 测试，本人校方登录与写入需另行授权 |
+| 图书馆座位、预约、取消、历史、验证码 | 已有 Swift URLSession / WebKit / Keychain，模拟器试点，默认提供官方入口 | 保留唐岛湾原生 Library 模块，新增古镇口东区与求是馆各自的官方预约页面，真实登录及写入需本人验收 |
 | 校园地图、地点检索、步行骑行、入口、当前定位 | SwiftUI Canvas / CoreLocation，Kotlin 数据校验和有向路由，沿用两校区实测覆盖边界 | CampusMapView 和 Swift 路由引擎，CampusMapTests，现场通行和真机定位待验 |
 | 办公通讯录 | SwiftUI 查看/拨号/复制，Kotlin 离线解析与筛选 | DirectoryView、CampusDirectory，DirectoryTests |
 | 唐岛湾查询、上次房间/读数、古镇口转官方 | 已有 Swift 表单解析、TLS、私有加密扩展，唐岛湾直连仅试点，缺扩展时仅当前会话保留敏感数据 | 保留 Power 目录和开关，公开构建以 CryptoKit 和 Keychain 加密 v2 并保留原 v1 扩展接口，真网与私有扩展待验 |

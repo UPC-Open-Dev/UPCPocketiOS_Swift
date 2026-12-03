@@ -193,7 +193,7 @@ struct CampusRootView: View {
                     case .events: PlannerView(kind: .event)
                     case .tasks: PlannerView(kind: .task)
                     case .library:
-                        LibraryView(model: library)
+                        LibraryBranchesView(model: library)
                     case .directory:
                         DirectoryView(preferredCampus: classrooms.preferredCampus)
                     case .campusMap:

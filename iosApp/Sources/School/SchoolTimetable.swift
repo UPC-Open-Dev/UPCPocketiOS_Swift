@@ -166,7 +166,7 @@ enum SchoolTimetable {
                 guard let match = key.stringValue.wholeMatch(of: /c_([0-9]{1,2})/),
                       let period = Int(match.1) else { throw PocketIssue.invalidResponse }
                 let items = try container.decodeIfPresent([Row].self, forKey: key) ?? []
-                guard items.isEmpty || (1...14).contains(period) else { throw PocketIssue.invalidResponse }
+                guard items.isEmpty || WeekLayout.periods.contains(period) else { throw PocketIssue.invalidResponse }
                 return (key.stringValue, items)
             }
         }
@@ -201,7 +201,7 @@ enum SchoolTimetable {
             let weeks = try SchoolTimetable.weeks(in: weekLabel, total: total)
             let source = periods.compactMap(\.integer)
             guard weeks.contains(number), !source.isEmpty, source.count == periods.count,
-                  source.allSatisfy({ (1...14).contains($0) }) else { throw PocketIssue.invalidResponse }
+                  source.allSatisfy({ WeekLayout.periods.contains($0) }) else { throw PocketIssue.invalidResponse }
             let day = CampusClock.day(date)
             let weekday = (CampusClock.calendar.component(.weekday, from: date) + 5) % 7 + 1
             var groups: [ClosedRange<Int>] = []

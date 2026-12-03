@@ -349,12 +349,20 @@ private struct LibrarySeatMap: View {
     let layout: LibraryLayout
     let selected: LibrarySeat?
     let select: (LibrarySeat) -> Void
+    private let labelLength: Int
 
-    @State private var zoom: CGFloat = 1
+    @State private var zoom: CGFloat?
     @State private var centerOffset: CGSize = .zero
     @GestureState private var pinch: MagnifyGesture.Value?
     @GestureState private var drag: CGSize = .zero
     @ScaledMetric(relativeTo: .caption) private var preferredLabelSize = 12.0
+
+    init(layout: LibraryLayout, selected: LibrarySeat?, select: @escaping (LibrarySeat) -> Void) {
+        self.layout = layout
+        self.selected = selected
+        self.select = select
+        labelLength = layout.seats.reduce(1) { max($0, $1.name.count) }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -363,20 +371,29 @@ private struct LibrarySeatMap: View {
                     Text("已选 \(selected.name)").font(.subheadline.weight(.semibold))
                 }
                 Spacer()
-                Button("适应窗口", systemImage: "arrow.up.left.and.arrow.down.right") { reset() }
+                Button("放大座号", systemImage: "plus.magnifyingglass") { reset(to: nil) }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+                Button("适应窗口", systemImage: "arrow.up.left.and.arrow.down.right") { reset(to: 1) }
+                    .labelStyle(.iconOnly)
                     .buttonStyle(.borderless)
             }
             GeometryReader { viewport in
                 map(in: viewport.size)
-                    .onChange(of: viewport.size) { _, _ in reset() }
+                    .onChange(of: viewport.size) { _, _ in reset(to: nil) }
             }
         }
     }
 
     private func map(in viewport: CGSize) -> some View {
         let geometry = LibrarySeatMapGeometry(layout: layout, viewport: viewport)
-        let scale = geometry.clampZoom(zoom * (pinch?.magnification ?? 1))
-        let mapOffset = offset(in: geometry, zoom: scale, anchor: pinch?.startAnchor ?? .center, drag: drag)
+        let base = zoom ?? geometry.readableZoom(labelLength: labelLength)
+        let scale = geometry.clampZoom(base * (pinch?.magnification ?? 1))
+        let origin = zoom == nil && base > 1
+            ? geometry.clampOffset(CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude), zoom: base)
+            : centerOffset
+        let mapOffset = offset(in: geometry, from: base, origin: origin, to: scale,
+                               anchor: pinch?.startAnchor ?? .center, drag: drag)
         let cell = geometry.fitCell * scale
         return ZStack {
             ForEach(layout.seats) { seat in
@@ -393,8 +410,9 @@ private struct LibrarySeatMap: View {
             MagnifyGesture()
                 .updating($pinch) { value, state, _ in state = value }
                 .onEnded { value in
-                    let scale = geometry.clampZoom(zoom * value.magnification)
-                    centerOffset = offset(in: geometry, zoom: scale, anchor: value.startAnchor, drag: .zero)
+                    let scale = geometry.clampZoom(base * value.magnification)
+                    centerOffset = offset(in: geometry, from: base, origin: origin, to: scale,
+                                          anchor: value.startAnchor, drag: .zero)
                     zoom = scale
                 }
         )
@@ -402,9 +420,11 @@ private struct LibrarySeatMap: View {
             DragGesture(minimumDistance: 8)
                 .updating($drag) { value, state, _ in state = value.translation }
                 .onEnded { value in
-                    centerOffset = offset(in: geometry, zoom: zoom, anchor: .center, drag: value.translation)
+                    centerOffset = offset(in: geometry, from: base, origin: origin, to: base,
+                                          anchor: .center, drag: value.translation)
+                    zoom = base
                 },
-            including: zoom > 1 ? .all : .none
+            including: base > 1 ? .all : .none
         )
     }
 
@@ -419,14 +439,13 @@ private struct LibrarySeatMap: View {
             RoundedRectangle(cornerRadius: min(6, side * 0.18))
                 .fill(color)
                 .overlay {
-                    if labelSize >= 9 {
-                        Text(seat.name)
-                            .font(.system(size: labelSize, weight: .semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.85)
-                            .foregroundStyle(isSelected ? .white : .primary)
-                            .padding(.horizontal, 1)
-                    }
+                    Text(seat.name)
+                        .font(.system(size: max(1, labelSize), weight: .semibold, design: .monospaced))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .foregroundStyle(isSelected ? .white : .primary)
+                        .padding(.horizontal, 1)
+                        .accessibilityHidden(true)
                 }
                 .frame(width: side, height: side)
                 .contentShape(Rectangle())
@@ -437,19 +456,19 @@ private struct LibrarySeatMap: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    private func offset(in geometry: LibrarySeatMapGeometry, zoom scale: CGFloat, anchor: UnitPoint,
-                        drag: CGSize) -> CGSize {
-        let ratio = scale / zoom
+    private func offset(in geometry: LibrarySeatMapGeometry, from base: CGFloat, origin: CGSize,
+                        to scale: CGFloat, anchor: UnitPoint, drag: CGSize) -> CGSize {
+        let ratio = scale / base
         let anchorX = (anchor.x - 0.5) * geometry.viewport.width
         let anchorY = (anchor.y - 0.5) * geometry.viewport.height
         return geometry.clampOffset(CGSize(
-            width: anchorX + (centerOffset.width - anchorX) * ratio + drag.width,
-            height: anchorY + (centerOffset.height - anchorY) * ratio + drag.height
+            width: anchorX + (origin.width - anchorX) * ratio + drag.width,
+            height: anchorY + (origin.height - anchorY) * ratio + drag.height
         ), zoom: scale)
     }
 
-    private func reset() {
-        zoom = 1
+    private func reset(to scale: CGFloat?) {
+        zoom = scale
         centerOffset = .zero
     }
 }
@@ -467,8 +486,13 @@ struct LibrarySeatMapGeometry {
         fitCell = min(max(0, viewport.width - 12) / columns, max(0, viewport.height - 12) / rows)
     }
 
+    func readableZoom(labelLength: Int) -> CGFloat {
+        let labelCell = max(24, CGFloat(labelLength) * 7 + 5)
+        return clampZoom(labelCell / max(fitCell, 0.1))
+    }
+
     func clampZoom(_ zoom: CGFloat) -> CGFloat {
-        min(max(1, zoom), max(4, 55 / max(fitCell, 0.1)))
+        min(max(1, zoom), max(4, 80 / max(fitCell, 0.1)))
     }
 
     func clampOffset(_ offset: CGSize, zoom: CGFloat) -> CGSize {

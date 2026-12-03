@@ -56,7 +56,7 @@ final class TimetableTests: XCTestCase {
 
     func testRejectsInvalidCoursesAndMalformedInput() throws {
         let edits: [(String, Any)] = [
-            ("week", "2,4~6"), ("lessArr", [1, 15]), ("lessArr", [true]),
+            ("week", "2,4~6"), ("lessArr", [1, 15]), ("lessArr", [12, 13]), ("lessArr", ["14"]), ("lessArr", [true]),
             ("course_name", String(repeating: "课", count: 257)), ("teacher", "\u{FFFD}")
         ]
         for (key, invalid) in edits {
