@@ -4,7 +4,7 @@ import Observation
 
 @MainActor
 @Observable
-private final class CampusMapLocation: NSObject, CLLocationManagerDelegate {
+private final class CampusMapLocation: NSObject, @preconcurrency CLLocationManagerDelegate {
     private var fix: CLLocation?
     private(set) var message = ""
     @ObservationIgnored private let manager = CLLocationManager()
@@ -80,12 +80,25 @@ private final class CampusMapLocation: NSObject, CLLocationManagerDelegate {
 
 @MainActor
 struct CampusMapView: View {
+    private struct PlaceBrowser: Identifiable {
+        let category: CampusMapPlaceGroup.Category?
+        var id: String { category?.rawValue ?? "all" }
+    }
+
     @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.scenePhase) private var scenePhase
+    @ScaledMetric(relativeTo: .subheadline) private var categoryWidth = 96.0
     @State private var campus: CampusChoice
     @State private var engine: CampusMap?
+    @State private var showNavigation = false
     @State private var didLoad = false
+    @State private var drawings: [String: CampusMapCanvas.Drawing] = [:]
+    @State private var placeGroups: [String: [CampusMapPlaceGroup]] = [:]
+    @State private var placeBrowser: PlaceBrowser?
     @State private var query = ""
+    @State private var choosingStart = false
+    @State private var showPreviewOptions = false
+    @FocusState private var searchFocused: Bool
     @State private var start: MapPlace?
     @State private var end: MapPlace?
     @State private var useLocation = false
@@ -108,9 +121,29 @@ struct CampusMapView: View {
         engine?.campuses.first { $0.id == (campus == .tangdaowan ? "tdw" : "gzk") }
     }
 
+    private var isBrowsingPlaces: Bool {
+        query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var visiblePlaceGroups: [CampusMapPlaceGroup] {
+        guard let data, let groups = placeGroups[data.id] else { return [] }
+        guard choosingStart, let end else { return groups }
+        return groups.compactMap { group in
+            let choices = group.places.filter { $0.id != end.id }
+            return choices.isEmpty ? nil : CampusMapPlaceGroup(category: group.category, places: choices)
+        }
+    }
+
     private var results: [MapPlace] {
         guard let data, let engine else { return [] }
-        return Array(engine.search(campus: data.id, query: query).prefix(30))
+        let places: [MapPlace]
+        if isBrowsingPlaces {
+            let suggested = campus == .tangdaowan ? ["library", "south-building", "south-gate"] : ["teach", "learning", "west-food"]
+            places = suggested.compactMap { id in data.places.first { $0.id == id && $0.point != nil } }
+        } else {
+            places = engine.search(campus: data.id, query: query)
+        }
+        return places.filter { !choosingStart || $0.id != end?.id }
     }
 
     var body: some View {
@@ -129,8 +162,8 @@ struct CampusMapView: View {
                                 searchCard(data).frame(width: min(380, geometry.size.width * 0.40))
                             }
                         } else {
-                            mapCard(data, height: 285)
                             searchCard(data)
+                            mapCard(data, height: 320)
                         }
                     } else if didLoad {
                         StatePanel(title: "地图数据无法读取", detail: "请更新或重新安装应用。", icon: "map")
@@ -146,7 +179,18 @@ struct CampusMapView: View {
         .task(id: routeRequest?.id) {
             if let routeRequest { await plan(routeRequest) }
         }
-        .onDisappear { location.cancel(); routeRequest = nil }
+        .sheet(item: $placeBrowser) { request in
+            browsePlaces(request)
+        }
+        .fullScreenCover(isPresented: $showNavigation) {
+            if let engine, let data, let drawing = drawings[data.id], let end {
+                CampusNavigationView(engine: engine, campus: data, destination: end, bike: bike, drawing: drawing)
+            }
+        }
+        .onDisappear {
+            location.cancel()
+            routeRequest = nil
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { location.cancel() }
         }
@@ -155,26 +199,29 @@ struct CampusMapView: View {
     private func mapCard(_ data: MapCampus, height: CGFloat) -> some View {
         PocketCard {
             VStack(alignment: .leading, spacing: 8) {
-                CampusMapCanvas(data: data, route: route, start: start, end: end,
-                                location: useLocation ? location.point : nil,
-                                scale: min(8, max(1, scale * magnification)),
-                                offset: CGSize(width: mapOffset.width + dragOffset.width,
-                                               height: mapOffset.height + dragOffset.height))
-                    .frame(height: height)
-                    .gesture(DragGesture()
-                        .updating($dragOffset) { value, state, _ in state = value.translation }
-                        .onEnded { value in
-                            mapOffset.width += value.translation.width
-                            mapOffset.height += value.translation.height
-                        }, including: scale > 1 ? .gesture : .none)
-                    .simultaneousGesture(MagnifyGesture()
-                        .updating($magnification) { value, state, _ in state = value.magnification }
-                        .onEnded { value in setScale(scale * value.magnification) })
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                if let drawing = drawings[data.id] {
+                    CampusMapCanvas(drawing: drawing, viewport: CampusMapViewport(campus: data, fitting: route?.points ?? [end?.point].compactMap { $0 }),
+                                    route: route, start: start, end: end,
+                                    location: useLocation ? location.point : nil,
+                                    scale: min(8, max(1, scale * magnification)),
+                                    offset: CGSize(width: mapOffset.width + dragOffset.width,
+                                                   height: mapOffset.height + dragOffset.height))
+                        .frame(height: height)
+                        .gesture(DragGesture()
+                            .updating($dragOffset) { value, state, _ in state = value.translation }
+                            .onEnded { value in
+                                mapOffset.width += value.translation.width
+                                mapOffset.height += value.translation.height
+                            }, including: scale > 1 || end != nil ? .gesture : .none)
+                        .simultaneousGesture(MagnifyGesture()
+                            .updating($magnification) { value, state, _ in state = value.magnification }
+                            .onEnded { value in setScale(scale * value.magnification) })
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
                 HStack {
                     Button("缩小") { setScale(scale / 1.5) }.disabled(scale <= 1)
                     Button("放大") { setScale(scale * 1.5) }.disabled(scale >= 8)
-                    Button("重置地图") { setScale(1) }.disabled(scale <= 1)
+                    Button("重置地图") { setScale(1) }.disabled(scale <= 1 && mapOffset == .zero)
                 }
                 .buttonStyle(.bordered)
                 Text("© OpenStreetMap contributors · ODbL 1.0").font(.caption)
@@ -188,42 +235,200 @@ struct CampusMapView: View {
 
     private func searchCard(_ data: MapCampus) -> some View {
         PocketCard {
-            VStack(alignment: .leading, spacing: 10) {
-                TextField("搜索地点", text: $query, prompt: Text("如图书馆、教学楼、南门"))
-                    .textFieldStyle(.roundedBorder)
-                ForEach(results, id: \.id) { place in
-                    HStack {
-                        Text(place.name)
+            VStack(alignment: .leading, spacing: 12) {
+                if let end {
+                    HStack(alignment: .firstTextBaseline) {
+                        Label(end.name, systemImage: "mappin.circle.fill")
+                            .font(.title3.weight(.semibold))
+                            .accessibilityAddTraits(.isHeader)
                         Spacer()
-                        Button("起点") { location.cancel(); start = place; useLocation = false; clearRoute() }
-                        Button("终点") { end = place; clearRoute() }
-                    }.font(.subheadline)
+                        Button("更换") {
+                            endSelection(nil)
+                        }
+                        .accessibilityLabel("更换目的地")
+                    }
                 }
-                if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && results.isEmpty {
-                    Text("没有找到地点，请换个关键词。").foregroundStyle(.secondary)
+                if end == nil || choosingStart {
+                    placeSearch
                 }
-                Text("起点：\(useLocation ? "当前位置" : start?.name ?? "未选择")")
-                Text("终点：\(end?.name ?? "未选择")")
-                Button("使用当前位置作为起点") {
-                    useLocation = true
-                    start = nil
-                    clearRoute()
-                    location.request()
-                }
-                if useLocation && !location.message.isEmpty { Text(location.message).font(.caption) }
-                Picker("出行方式", selection: $bike) {
-                    Text("步行").tag(false)
-                    Text("骑行").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .onChange(of: bike) { _, _ in clearRoute() }
-                Button("预览路线") { calculate(data) }.buttonStyle(.borderedProminent)
-                if !message.isEmpty { Text(message).font(.footnote) }
-                if offerWalking {
-                    Button("改为步行") { bike = false }.buttonStyle(.bordered)
+                if end != nil && !choosingStart {
+                    Picker("出行方式", selection: $bike) {
+                        Text("步行").tag(false)
+                        Text("骑行").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .onChange(of: bike) { _, _ in
+                        if routeRequest != nil || route != nil || offerWalking { calculate(data) }
+                        else { clearRoute() }
+                    }
+                    Button {
+                        location.cancel()
+                        showNavigation = true
+                    } label: {
+                        Label("开始导航", systemImage: "location.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("campusMap.startNavigation")
+                    DisclosureGroup("手动预览路线", isExpanded: $showPreviewOptions) {
+                        previewOptions(data)
+                    }
                 }
             }
         }
+    }
+
+    private var placeSearch: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                TextField(choosingStart ? "搜索起点" : "搜索目的地", text: $query,
+                          prompt: Text(choosingStart ? "输入楼名或地标" : "搜索目的地，如图书馆、南门"))
+                    .textFieldStyle(.roundedBorder)
+                    .focused($searchFocused)
+                    .submitLabel(.search)
+                    .onSubmit { searchFocused = false }
+                    .accessibilityIdentifier("campusMap.search")
+                if choosingStart {
+                    Button("取消") {
+                        choosingStart = false
+                        query = ""
+                        searchFocused = false
+                    }
+                }
+            }
+            if isBrowsingPlaces && !visiblePlaceGroups.isEmpty {
+                browseCategories
+            }
+            let matches = results
+            LazyVStack(alignment: .leading, spacing: 8) {
+                ForEach(matches, id: \.id) { place in
+                    placeRow(place)
+                }
+            }
+            if matches.isEmpty && !isBrowsingPlaces {
+                Text("没有找到地点。试试其他楼名或切换校区。")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var browseCategories: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("按类别浏览")
+                    .font(.subheadline.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button("全部地点") { openPlaceBrowser() }
+                    .accessibilityIdentifier("campusMap.allPlaces")
+            }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: categoryWidth), spacing: 8)], spacing: 8) {
+                ForEach(visiblePlaceGroups) { group in
+                    PocketChip(title: group.category.title, selected: false, expands: true) {
+                        openPlaceBrowser(category: group.category)
+                    }
+                }
+            }
+            if !results.isEmpty {
+                Text("常用地点")
+                    .font(.subheadline.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 4)
+            }
+        }
+    }
+
+    private func openPlaceBrowser(category: CampusMapPlaceGroup.Category? = nil) {
+        searchFocused = false
+        placeBrowser = PlaceBrowser(category: category)
+    }
+
+    private func browsePlaces(_ request: PlaceBrowser) -> some View {
+        let groups = visiblePlaceGroups.filter { request.category == nil || $0.category == request.category }
+        return NavigationStack {
+            List {
+                ForEach(groups) { group in
+                    Section {
+                        ForEach(group.places, id: \.id) { place in
+                            placeRow(place)
+                        }
+                    } header: {
+                        if request.category == nil {
+                            Text(group.category.title)
+                        }
+                    }
+                }
+            }
+            .navigationTitle(request.category?.title ?? "全部地点")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { placeBrowser = nil }
+                }
+            }
+        }
+        .presentationDragIndicator(.visible)
+    }
+
+    private func placeRow(_ place: MapPlace) -> some View {
+        Button {
+            selectPlace(place)
+        } label: {
+            HStack {
+                Label(place.name, systemImage: "mappin")
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+            }
+            .frame(minHeight: 40)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func selectPlace(_ place: MapPlace) {
+        placeBrowser = nil
+        if choosingStart {
+            location.cancel()
+            start = place
+            useLocation = false
+            choosingStart = false
+            query = ""
+            searchFocused = false
+            clearRoute()
+        } else {
+            endSelection(place)
+        }
+    }
+
+    private func previewOptions(_ data: MapCampus) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button("起点：\(useLocation ? "当前位置" : start?.name ?? "手动选择")") {
+                choosingStart = true
+            }
+            Button("使用当前位置作为起点") {
+                useLocation = true
+                start = nil
+                clearRoute()
+                location.request()
+            }
+            if useLocation && !location.message.isEmpty { Text(location.message).font(.caption) }
+            Button("预览路线") { calculate(data) }
+                .buttonStyle(.bordered).disabled(start == nil && !useLocation)
+            if !message.isEmpty { Text(message).font(.footnote) }
+            if offerWalking {
+                Button("改为步行") { bike = false }.buttonStyle(.bordered)
+            }
+        }
+        .padding(.top, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func endSelection(_ place: MapPlace?) {
+        end = place
+        query = ""
+        searchFocused = false
+        setScale(1)
+        clearRoute()
     }
 
     private func clearRoute() {
@@ -243,7 +448,11 @@ struct CampusMapView: View {
         start = nil
         end = nil
         useLocation = false
+        choosingStart = false
+        showPreviewOptions = false
+        placeBrowser = nil
         query = ""
+        searchFocused = false
         setScale(1)
         clearRoute()
     }
@@ -258,6 +467,14 @@ struct CampusMapView: View {
         let result = await load.value
         guard !Task.isCancelled else { return }
         engine = result
+        if let result {
+            drawings = Dictionary(uniqueKeysWithValues: result.campuses.map {
+                ($0.id, CampusMapCanvas.Drawing($0))
+            })
+            placeGroups = Dictionary(uniqueKeysWithValues: result.campuses.map {
+                ($0.id, CampusMapPlaceGroup.make(from: $0.places))
+            })
+        }
         didLoad = true
     }
 
@@ -296,6 +513,7 @@ struct CampusMapView: View {
             computation.cancel()
         }
         guard !Task.isCancelled, routeRequest?.id == request.id else { return }
+        routeRequest = nil
         route = try? result.get()
         if let route {
             setScale(1)
@@ -310,77 +528,5 @@ struct CampusMapView: View {
             if case .failure(let error) = result { offerWalking = request.bike && error as? PocketIssue == .cacheMissing }
             message = offerWalking ? "没有可用的骑行路线，可以尝试步行。" : "附近缺少可连接的路线，请试一个附近的地点。"
         }
-    }
-}
-
-private struct CampusMapCanvas: View {
-    let data: MapCampus
-    let route: MapRoute?
-    let start: MapPlace?
-    let end: MapPlace?
-    let location: CLLocationCoordinate2D?
-    let scale: CGFloat
-    let offset: CGSize
-
-    var body: some View {
-        Canvas { context, size in
-            let centerLon = (data.west + data.east) / 2
-            let centerLat = (data.south + data.north) / 2
-            let longitudeScale = cos(centerLat * .pi / 180)
-            let fit = min(size.width / ((data.east - data.west) * longitudeScale),
-                          size.height / (data.north - data.south)) * 0.95 * scale
-            func xy(_ point: MapPoint) -> CGPoint {
-                CGPoint(x: size.width / 2 + offset.width + (point.lon - centerLon) * longitudeScale * fit,
-                        y: size.height / 2 + offset.height - (point.lat - centerLat) * fit)
-            }
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color.green.opacity(0.08)))
-            for shape in data.geometry {
-                let points = shape.points
-                guard let first = points.first, points.count > 1 else { continue }
-                var path = Path()
-                path.move(to: xy(first))
-                for point in points.dropFirst() { path.addLine(to: xy(point)) }
-                if ["building", "area", "water"].contains(shape.kind) {
-                    path.closeSubpath()
-                    context.fill(path, with: .color(shape.kind == "building" ? .gray.opacity(0.35) : .green.opacity(0.12)))
-                } else {
-                    context.stroke(path, with: .color(.gray.opacity(0.55)), lineWidth: 1)
-                }
-            }
-            if let route, route.points.count > 1 {
-                let points = route.points.map(xy)
-                let bikeStart = Int(route.bikeFromIndex)
-                let walkStart = Int(route.walkFromIndex)
-                if points.indices.contains(bikeStart) {
-                    let bikeEnd = points.indices.contains(walkStart) ? walkStart : points.count - 1
-                    stroke(points[...bikeStart], color: .orange, dash: [5, 4], context: context)
-                    stroke(points[bikeStart...bikeEnd], color: .blue, context: context)
-                    if bikeStart > 0 { dot(points[bikeStart], color: .blue, context: context) }
-                    if points.indices.contains(walkStart) {
-                        stroke(points[walkStart...], color: .orange, dash: [5, 4], context: context)
-                        dot(points[walkStart], color: .orange, context: context)
-                    }
-                } else {
-                    stroke(points[...], color: .teal, context: context)
-                }
-            }
-            let locationPoint = location.map { MapPoint(lon: $0.longitude, lat: $0.latitude) }
-            if let point = start?.point { dot(xy(point), color: .teal, context: context) }
-            if let point = end?.point { dot(xy(point), color: .red, context: context) }
-            if let point = locationPoint { dot(xy(point), color: .blue, context: context) }
-        }
-        .accessibilityLabel("校园离线地图，北方朝上")
-    }
-
-    private func stroke(_ points: ArraySlice<CGPoint>, color: Color, dash: [CGFloat] = [], context: GraphicsContext) {
-        guard points.count > 1 else { return }
-        var path = Path()
-        path.addLines(Array(points))
-        context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: dash))
-    }
-
-    private func dot(_ point: CGPoint, color: Color, context: GraphicsContext) {
-        let frame = CGRect(x: point.x - 5, y: point.y - 5, width: 10, height: 10)
-        context.fill(Path(ellipseIn: frame), with: .color(color))
     }
 }

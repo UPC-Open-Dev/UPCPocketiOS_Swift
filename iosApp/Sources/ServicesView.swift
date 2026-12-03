@@ -61,7 +61,7 @@ final class ServiceDirectory {
     }
     private static let catalog: [CampusService] = [
         CampusService(id: "classrooms", title: "空闲教室", subtitle: CampusAccess.build.classrooms ? "两校区 · 校园网查询" : "校方查询网页", icon: "door.left.hand.open", tint: .teal, route: .classrooms, category: .study),
-        CampusService(id: "campusmap", title: "校园地图", subtitle: "两校区 · 离线步行与骑行路线", icon: "map", tint: .indigo, route: .campusMap, category: .study),
+        CampusService(id: "campusmap", title: "校园地图", subtitle: "两校区 · 离线步行与骑行导航", icon: "map", tint: .indigo, route: .campusMap, category: .study),
         CampusService(id: "directory", title: "校园通讯录", subtitle: "查询公开办公电话", icon: "phone.badge.waveform", tint: .teal, route: .directory, category: .campus),
         CampusService(id: "power", title: "唐岛湾电量", subtitle: "原生直查 · 加密保存", icon: "bolt.fill", tint: .orange,
                       route: .power(URL(string: "https://dfcz.upc.edu.cn/ShiYou/Default.aspx")!), category: .life),

@@ -9,7 +9,7 @@
 | 校园课表和教室业务 | NativeTimetableRepository、SchoolTimetable、SchoolClassrooms | Actor 管课表缓存和会话，可取消的串行课表请求，独立公开教室查询 |
 | 校园传输 | SchoolHTTP、SchoolLoginPolicy、SchoolDocument | 延迟创建的 ephemeral URLSession，固定 HTTPS 地址、限制返回体积、Codable |
 | 手动课表、日程和专注 | LocalData、ManualTimetable、LocalPlanner、TaskReminders | 原 SwiftData 和 UserDefaults 名称，UserNotifications 本机提醒 |
-| 地图、通讯录 | CampusMap、CampusDirectory | App 的公开随包资源，地图按需构建索引，离开页面取消未完成的路线 |
+| 地图、通讯录 | CampusMap、CampusDirectory | App 的公开随包资源。地图支持分类浏览、路线预览和前台导航，路线在后台计算，离开页面时取消未完成的任务。 |
 | 图书馆 | 原生 LibraryModel、LibraryRepository、LibraryLoginView | 唐岛湾使用独立 HTTPS 客户端与 Keychain，古镇口东区及求是馆在系统浏览器视图内使用各自官方预约页 |
 | 电量 | 原生 ElectricityService、PowerQueryModel、ManualPowerStore | 校方链接和直连开关保持，手工 JSON 兼容，查询快照设备端加密 |
 
