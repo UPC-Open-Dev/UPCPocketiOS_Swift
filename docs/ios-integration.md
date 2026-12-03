@@ -1,6 +1,6 @@
 # UPCPocketKit 接入 SwiftUI
 
-> 本页保留 KMP 对照组的宿主接入约定。实验分支的当前实现参见 [原生 Swift 架构](native-swift-architecture.md) 与 [开发说明](../iosApp/README.md)；对应旧工程可用 `git show baseline/kmp:iosApp/README.md` 查看。
+> 本页记录 KMP 基线的宿主接入约定。以下 Gradle 命令在基线工作树中运行，重建方式见 [迁移进度](migration-plan.md#重建对照组)。当前实现参见 [原生 Swift 架构](native-swift-architecture.md)。
 
 
 `shared/` 使用根目录的 Gradle Wrapper 和版本目录构建 `UPCPocketKit`。`iosApp/` 用 XcodeGen 生成 App 工程，通过 `SchoolKitService` 适配 SwiftUI 需要的状态和页面数据。 [App 构建与试跑](../iosApp/README.md) · [Swift 适配层](../iosApp/Sources/SchoolService.swift)
@@ -109,7 +109,7 @@ func completeTimetableLogin(
 
 ## 校园通讯录与服务入口
 
-XcodeGen 将 `DirectoryData.json` 加入 App bundle。SwiftUI 从 bundle 加载该资源，KMP 负责解析、校验和筛选。资料只收录学校公开的办公电话、办事地点和官网来源，离线可用。校园通讯录走原生页面。普通构建的空闲教室页面提供校方网页。启用校园能力时，服务目录中的课表和空闲教室走各自的原生页面。官网条目交由系统浏览器打开。唐岛湾电费沿用校方微信授权入口，古镇口由独立官网处理，TLS 校验由系统执行。 [SwiftUI 通讯录](../iosApp/Sources/DirectoryView.swift) · [KMP 目录](../shared/src/commonMain/kotlin/com/upcpocket/shared/directory/CampusDirectory.kt) · [资料许可](../iosApp/Sources/DirectoryLicense.txt)
+XcodeGen 将 `DirectoryData.json` 加入 App bundle。SwiftUI 从 bundle 加载该资源，KMP 负责解析、校验和筛选。资料只收录学校公开的办公电话、办事地点和官网来源，离线可用。校园通讯录走原生页面。普通构建的空闲教室页面提供校方网页。启用校园能力时，服务目录中的课表和空闲教室走各自的原生页面。官网条目交由系统浏览器打开。唐岛湾电费沿用校方微信授权入口，古镇口由独立官网处理，TLS 校验由系统执行。 [SwiftUI 通讯录](../iosApp/Sources/DirectoryView.swift) · [KMP 目录](https://github.com/UPC-Open-Dev/UPCPocketiOS_Swift/blob/e831a3433f871b2b15eeeed3dcc82369d35e5b32/shared/src/commonMain/kotlin/com/upcpocket/shared/directory/CampusDirectory.kt) · [资料许可](../iosApp/Sources/DirectoryLicense.txt)
 
 ## 图书馆原生预约
 
@@ -119,13 +119,13 @@ XcodeGen 将 `DirectoryData.json` 加入 App bundle。SwiftUI 从 bundle 加载�
 
 ## 宿舍电量
 
-唐岛湾使用校方原始入口。本人按网页提示在微信完成授权，房间选择和读数查询由校方页面处理。可通过系统分享菜单将校方链接发到微信打开。KMP 的 `PowerRepository` 在 `Library/Application Support/UPCPocketKit` 保存最新一条手工记录，读数为非负十进制字符串，最多三位小数。保存时校验楼号和房号，读写失败返回 `STORAGE`。估算只使用本人输入的金额和单价。古镇口入口继续由独立校方页面处理。 [SwiftUI 电量页](../iosApp/Sources/PowerView.swift) · [KMP 仓库](../shared/src/commonMain/kotlin/com/upcpocket/shared/power/PowerRepository.kt)
+唐岛湾使用校方原始入口。本人按网页提示在微信完成授权，房间选择和读数查询由校方页面处理。可通过系统分享菜单将校方链接发到微信打开。KMP 的 `PowerRepository` 在 `Library/Application Support/UPCPocketKit` 保存最新一条手工记录，读数为非负十进制字符串，最多三位小数。保存时校验楼号和房号，读写失败返回 `STORAGE`。估算只使用本人输入的金额和单价。古镇口入口继续由独立校方页面处理。 [SwiftUI 电量页](../iosApp/Sources/PowerView.swift) · [KMP 仓库](https://github.com/UPC-Open-Dev/UPCPocketiOS_Swift/blob/e831a3433f871b2b15eeeed3dcc82369d35e5b32/shared/src/commonMain/kotlin/com/upcpocket/shared/power/PowerRepository.kt)
 
 XcodeGen 从 `project.yml` 生成 `Info.plist`。ATS 的 HTTP 例外仅限 `dfcz.upc.edu.cn`，其他域名使用系统默认策略。CI 检查 IPA 中实际生成的 `NSExceptionDomains`。 [App 工程配置](../iosApp/project.yml) · [Apple ATS 域名例外](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsexceptiondomains)
 
 ## 校园地图
 
-XcodeGen 将 `CampusMapResources/` 加入 App bundle。SwiftUI 加载其中的 `campus_map.json`，绘制底图和路线，并在用户点按后请求一次系统前台位置。地点检索和路线规划均在 KMP 本机完成。 [SwiftUI 地图页](../iosApp/Sources/CampusMapView.swift) · [KMP 地图](../shared/src/commonMain/kotlin/com/upcpocket/shared/campusmap/CampusMap.kt) · [定位用途配置](../iosApp/project.yml)
+XcodeGen 将 `CampusMapResources/` 加入 App bundle。SwiftUI 加载其中的 `campus_map.json`，绘制底图和路线，并在用户点按后请求一次系统前台位置。地点检索和路线规划均在 KMP 本机完成。 [SwiftUI 地图页](../iosApp/Sources/CampusMapView.swift) · [KMP 地图](https://github.com/UPC-Open-Dev/UPCPocketiOS_Swift/blob/e831a3433f871b2b15eeeed3dcc82369d35e5b32/shared/src/commonMain/kotlin/com/upcpocket/shared/campusmap/CampusMap.kt) · [定位用途配置](../iosApp/project.yml)
 
 | 方法 | 行为 |
 | --- | --- |
